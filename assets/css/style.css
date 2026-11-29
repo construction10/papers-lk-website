@@ -64,3 +64,187 @@ footer{padding:55px max(5vw,30px) 20px;background:#070b16}.footer-main{max-width
 .visual-blue{background:linear-gradient(135deg,#193955,#3479a7)}
 @media(max-width:950px){.resource-filter-top{grid-template-columns:1fr}.resource-select-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.resource-filter-panel{padding:13px}.resource-filter-bottom{align-items:stretch;flex-direction:column}.resource-filter-bottom .filter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.resource-filter-bottom .filter{min-width:0}.clear-filters-button{align-self:flex-start}.resource-grid-inner{grid-template-columns:1fr}.resource-type-heading h3{font-size:14px}.resource-level-heading h2{font-size:18px}}
+/* ==========================================================
+   PAPERS.LK — FUTURISTIC NAVIGATION & PAGE TRANSITIONS
+   Shared by all public pages through assets/css/style.css
+   ========================================================== */
+
+/* Smooth browser-supported transition when moving between
+   same-origin public pages (works in supported modern browsers). */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: papers-site-header;
+}
+
+.main-nav {
+  view-transition-name: papers-main-nav;
+  perspective: 700px;
+}
+
+.main-nav a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform-origin: center;
+  letter-spacing: 0.12px;
+  transition:
+    color 280ms cubic-bezier(.2,.75,.25,1),
+    background-color 280ms ease,
+    transform 320ms cubic-bezier(.2,.8,.2,1),
+    letter-spacing 320ms ease,
+    box-shadow 320ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A soft light sweep under the label. */
+.main-nav a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 12%,
+    rgba(255, 177, 44, .16) 43%,
+    rgba(255, 224, 122, .10) 56%,
+    transparent 82%
+  );
+  transform: translateX(-125%) skewX(-17deg);
+}
+
+/* Animated neon underline. */
+.main-nav a::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 16%;
+  right: 16%;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 99px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, #ff9b13, #ffe07a, #ff9b13);
+  box-shadow: 0 0 8px rgba(255, 177, 44, .45);
+  transform: scaleX(.18);
+  transform-origin: center;
+  transition:
+    transform 340ms cubic-bezier(.2,.8,.2,1),
+    opacity 220ms ease;
+}
+
+.main-nav a.active::after {
+  opacity: .82;
+  transform: scaleX(.72);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .main-nav a:hover {
+    color: var(--gold);
+    background: rgba(255, 166, 35, .13);
+    letter-spacing: .42px;
+    transform: translateY(-2px) scale(1.025);
+    box-shadow:
+      0 7px 19px rgba(255, 158, 24, .10),
+      inset 0 0 0 1px rgba(255, 205, 112, .10);
+    animation: papers-nav-letter-drift 560ms cubic-bezier(.2,.75,.25,1) both;
+  }
+
+  .main-nav a:hover::before {
+    opacity: 1;
+    animation: papers-nav-light-sweep 620ms cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  .main-nav a:hover::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.main-nav a:focus-visible {
+  outline: 2px solid rgba(255, 196, 83, .88);
+  outline-offset: 3px;
+  color: var(--gold);
+  background: rgba(255, 166, 35, .12);
+  animation: papers-nav-letter-drift 560ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.main-nav a:focus-visible::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@keyframes papers-nav-letter-drift {
+  0%   { translate: 0 0; }
+  24%  { translate: -1px -1px; }
+  48%  { translate: 1px 0; }
+  72%  { translate: -.4px -1px; }
+  100% { translate: 0 0; }
+}
+
+@keyframes papers-nav-light-sweep {
+  0%   { transform: translateX(-125%) skewX(-17deg); }
+  100% { transform: translateX(125%) skewX(-17deg); }
+}
+
+/* Gentle entrance for each item when the mobile menu opens. */
+@media (max-width: 680px) {
+  .main-nav.open a {
+    animation: papers-mobile-nav-in 360ms cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  .main-nav.open a:nth-child(1) { animation-delay: 20ms; }
+  .main-nav.open a:nth-child(2) { animation-delay: 55ms; }
+  .main-nav.open a:nth-child(3) { animation-delay: 90ms; }
+  .main-nav.open a:nth-child(4) { animation-delay: 125ms; }
+  .main-nav.open a:nth-child(5) { animation-delay: 160ms; }
+  .main-nav.open a:nth-child(6) { animation-delay: 195ms; }
+  .main-nav.open a:nth-child(7) { animation-delay: 230ms; }
+  .main-nav.open a:nth-child(8) { animation-delay: 265ms; }
+}
+
+@keyframes papers-mobile-nav-in {
+  from { opacity: 0; transform: translateY(-7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Cross-page slide/fade. The shared header/nav remain visually anchored. */
+::view-transition-group(papers-site-header),
+::view-transition-group(papers-main-nav) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(.22,.72,.24,1);
+}
+
+::view-transition-old(root) {
+  animation: papers-page-out 180ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: papers-page-in 380ms cubic-bezier(.22,.72,.24,1) both;
+}
+
+@keyframes papers-page-out {
+  to { opacity: 0; transform: translateX(-7px); }
+}
+
+@keyframes papers-page-in {
+  from { opacity: 0; transform: translateX(9px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Keep transitions comfortable for users who reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  .main-nav a,
+  .main-nav a::before,
+  .main-nav a::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
