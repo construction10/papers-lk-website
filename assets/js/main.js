@@ -14,6 +14,84 @@
     menuToggle.setAttribute("aria-expanded", "false");
   }));
 
+  // Animate each visible grapheme, including Sinhala/Tamil combined characters.
+  function decorateNavigationLetters() {
+    if (!mainNav) return;
+    const segmenter = (typeof Intl !== "undefined" && Intl.Segmenter)
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null;
+
+    $$("a", mainNav).forEach(link => {
+      const label = link.textContent || "";
+      if (link.dataset.motionLabel === label) return;
+
+      const pieces = segmenter
+        ? Array.from(segmenter.segment(label), item => item.segment)
+        : Array.from(label);
+      const fragment = document.createDocumentFragment();
+      pieces.forEach((piece, index) => {
+        const letter = document.createElement("span");
+        letter.className = "nav-letter";
+        letter.style.setProperty("--letter-index", String(index));
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = piece;
+        fragment.appendChild(letter);
+      });
+
+      link.replaceChildren(fragment);
+      link.setAttribute("aria-label", label.trim());
+      link.dataset.motionLabel = label;
+    });
+  }
+
+  decorateNavigationLetters();
+
+  // Reliable animated navigation fallback for regular same-site page links.
+  // Hash-only links stay native so in-page scrolling remains instant/smooth.
+  const reduceMotion = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
+
+  if (mainNav && !reduceMotion) {
+    try {
+      if (sessionStorage.getItem("papers-nav-enter") === "1") {
+        sessionStorage.removeItem("papers-nav-enter");
+        document.body.classList.add("page-transition-enter");
+        document.body.addEventListener("animationend", event => {
+          if (event.animationName === "papers-page-enter") {
+            document.body.classList.remove("page-transition-enter");
+          }
+        }, { once: true });
+      }
+    } catch (_) {}
+
+    mainNav.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (!link || !mainNav.contains(link)) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.target && link.target !== "_self") return;
+      if (link.hasAttribute("download")) return;
+
+      let destination;
+      try { destination = new URL(link.href, window.location.href); }
+      catch (_) { return; }
+      if (destination.origin !== window.location.origin) return;
+
+      const currentPath = window.location.pathname.replace(/\/$/, "") || "/";
+      const nextPath = destination.pathname.replace(/\/$/, "") || "/";
+      if (currentPath === nextPath) return;
+
+      event.preventDefault();
+      link.classList.add("nav-is-activating");
+      document.body.classList.add("page-transition-leave");
+      try { sessionStorage.setItem("papers-nav-enter", "1"); } catch (_) {}
+
+      window.setTimeout(() => {
+        window.location.assign(destination.href);
+      }, 230);
+    });
+  }
+
   const translations = {
     en: {
       navHome:"Home",navResources:"Resources",navLevels:"O/L & A/L",navAbout:"About",navContact:"Contact",getStarted:"Explore",
@@ -68,6 +146,7 @@
       const key = el.dataset.i18nPlaceholder;
       if (dict[key]) el.placeholder = dict[key];
     });
+    decorateNavigationLetters();
     languageSelect.value = lang;
     try { localStorage.setItem("papers-language", lang); } catch (_) {}
   }

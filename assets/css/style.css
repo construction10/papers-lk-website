@@ -69,37 +69,28 @@ footer{padding:55px max(5vw,30px) 20px;background:#070b16}.footer-main{max-width
    Shared by all public pages through assets/css/style.css
    ========================================================== */
 
-/* Smooth browser-supported transition when moving between
-   same-origin public pages (works in supported modern browsers). */
-@view-transition {
-  navigation: auto;
-}
 
+/* ============================================================
+   PAPERS.LK NAVIGATION MOTION SYSTEM
+   Per-letter hover animation + reliable cross-page fade/slide.
+   ============================================================ */
 .site-header {
-  view-transition-name: papers-site-header;
-}
-
-.main-nav {
-  view-transition-name: papers-main-nav;
-  perspective: 700px;
+  isolation: isolate;
 }
 
 .main-nav a {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  transform-origin: center;
-  letter-spacing: 0.12px;
+  isolation: isolate;
+  transform: translateZ(0);
   transition:
-    color 280ms cubic-bezier(.2,.75,.25,1),
-    background-color 280ms ease,
-    transform 320ms cubic-bezier(.2,.8,.2,1),
-    letter-spacing 320ms ease,
-    box-shadow 320ms ease;
+    color 260ms ease,
+    background-color 260ms ease,
+    box-shadow 260ms ease,
+    transform 260ms cubic-bezier(.2,.8,.2,1);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* A soft light sweep under the label. */
 .main-nav a::before {
   content: "";
   position: absolute;
@@ -108,143 +99,142 @@ footer{padding:55px max(5vw,30px) 20px;background:#070b16}.footer-main{max-width
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(
-    112deg,
+  background: linear-gradient(110deg,
     transparent 12%,
-    rgba(255, 177, 44, .16) 43%,
-    rgba(255, 224, 122, .10) 56%,
-    transparent 82%
-  );
-  transform: translateX(-125%) skewX(-17deg);
+    rgba(255, 177, 44, .18) 44%,
+    rgba(255, 224, 122, .12) 56%,
+    transparent 88%);
+  transform: translateX(-125%) skewX(-16deg);
 }
 
-/* Animated neon underline. */
 .main-nav a::after {
   content: "";
   position: absolute;
-  z-index: 1;
-  left: 16%;
-  right: 16%;
+  left: 15%;
+  right: 15%;
   bottom: 5px;
   height: 2px;
   border-radius: 99px;
   pointer-events: none;
   opacity: 0;
   background: linear-gradient(90deg, #ff9b13, #ffe07a, #ff9b13);
-  box-shadow: 0 0 8px rgba(255, 177, 44, .45);
-  transform: scaleX(.18);
+  box-shadow: 0 0 9px rgba(255, 177, 44, .5);
+  transform: scaleX(.15);
   transform-origin: center;
-  transition:
-    transform 340ms cubic-bezier(.2,.8,.2,1),
-    opacity 220ms ease;
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease;
 }
 
 .main-nav a.active::after {
-  opacity: .82;
+  opacity: .78;
   transform: scaleX(.72);
+}
+
+.main-nav a .nav-letter {
+  display: inline-block;
+  position: relative;
+  white-space: pre;
+  transform-origin: 50% 90%;
+  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .main-nav a:hover {
     color: var(--gold);
     background: rgba(255, 166, 35, .13);
-    letter-spacing: .42px;
-    transform: translateY(-2px) scale(1.025);
-    box-shadow:
-      0 7px 19px rgba(255, 158, 24, .10),
-      inset 0 0 0 1px rgba(255, 205, 112, .10);
-    animation: papers-nav-letter-drift 560ms cubic-bezier(.2,.75,.25,1) both;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(255, 158, 24, .12),
+                inset 0 0 0 1px rgba(255, 205, 112, .10);
   }
 
   .main-nav a:hover::before {
     opacity: 1;
-    animation: papers-nav-light-sweep 620ms cubic-bezier(.2,.7,.2,1) both;
+    animation: papers-nav-sheen 650ms cubic-bezier(.2,.7,.2,1) both;
   }
 
   .main-nav a:hover::after {
     opacity: 1;
     transform: scaleX(1);
   }
+
+  .main-nav a:hover .nav-letter {
+    animation: papers-letter-bounce 560ms cubic-bezier(.2,.8,.25,1) both;
+    animation-delay: calc(var(--letter-index, 0) * 24ms);
+  }
 }
 
-.main-nav a:focus-visible {
-  outline: 2px solid rgba(255, 196, 83, .88);
-  outline-offset: 3px;
+.main-nav a:focus-visible,
+.main-nav a.nav-is-activating {
+  outline: 2px solid rgba(255, 196, 83, .8);
+  outline-offset: 2px;
   color: var(--gold);
-  background: rgba(255, 166, 35, .12);
-  animation: papers-nav-letter-drift 560ms cubic-bezier(.2,.75,.25,1) both;
+  background: rgba(255, 166, 35, .13);
 }
 
+.main-nav a:focus-visible .nav-letter,
+.main-nav a.nav-is-activating .nav-letter {
+  animation: papers-letter-bounce 520ms cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: calc(var(--letter-index, 0) * 18ms);
+}
+
+.main-nav a.nav-is-activating::after,
 .main-nav a:focus-visible::after {
   opacity: 1;
   transform: scaleX(1);
 }
 
-@keyframes papers-nav-letter-drift {
-  0%   { translate: 0 0; }
-  24%  { translate: -1px -1px; }
-  48%  { translate: 1px 0; }
-  72%  { translate: -.4px -1px; }
-  100% { translate: 0 0; }
+@keyframes papers-letter-bounce {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); text-shadow: none; }
+  30% { transform: translateY(-5px) rotate(-2deg) scale(1.08); text-shadow: 0 0 9px rgba(255, 209, 91, .5); }
+  58% { transform: translateY(1px) rotate(1deg) scale(.98); }
+  78% { transform: translateY(-1px) rotate(0) scale(1.02); }
 }
 
-@keyframes papers-nav-light-sweep {
-  0%   { transform: translateX(-125%) skewX(-17deg); }
-  100% { transform: translateX(125%) skewX(-17deg); }
+@keyframes papers-nav-sheen {
+  from { transform: translateX(-125%) skewX(-16deg); }
+  to { transform: translateX(125%) skewX(-16deg); }
 }
 
-/* Gentle entrance for each item when the mobile menu opens. */
+/* Cross-page fallback: works even when the browser does not animate
+   cross-document View Transitions. */
+body.page-transition-leave {
+  pointer-events: none;
+  animation: papers-page-leave 230ms ease-in both;
+}
+
+body.page-transition-enter {
+  animation: papers-page-enter 390ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes papers-page-leave {
+  to { opacity: 0; transform: translateY(7px); filter: blur(1.5px); }
+}
+
+@keyframes papers-page-enter {
+  from { opacity: 0; transform: translateY(9px); filter: blur(1.5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
 @media (max-width: 680px) {
-  .main-nav.open a {
-    animation: papers-mobile-nav-in 360ms cubic-bezier(.2,.8,.2,1) both;
+  .main-nav.open a .nav-letter {
+    animation: papers-mobile-letter-in 360ms cubic-bezier(.2,.8,.2,1) both;
+    animation-delay: calc(var(--letter-index, 0) * 8ms);
   }
-
-  .main-nav.open a:nth-child(1) { animation-delay: 20ms; }
-  .main-nav.open a:nth-child(2) { animation-delay: 55ms; }
-  .main-nav.open a:nth-child(3) { animation-delay: 90ms; }
-  .main-nav.open a:nth-child(4) { animation-delay: 125ms; }
-  .main-nav.open a:nth-child(5) { animation-delay: 160ms; }
-  .main-nav.open a:nth-child(6) { animation-delay: 195ms; }
-  .main-nav.open a:nth-child(7) { animation-delay: 230ms; }
-  .main-nav.open a:nth-child(8) { animation-delay: 265ms; }
 }
 
-@keyframes papers-mobile-nav-in {
-  from { opacity: 0; transform: translateY(-7px); }
-  to   { opacity: 1; transform: translateY(0); }
+@keyframes papers-mobile-letter-in {
+  from { opacity: .25; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Cross-page slide/fade. The shared header/nav remain visually anchored. */
-::view-transition-group(papers-site-header),
-::view-transition-group(papers-main-nav) {
-  animation-duration: 360ms;
-  animation-timing-function: cubic-bezier(.22,.72,.24,1);
-}
-
-::view-transition-old(root) {
-  animation: papers-page-out 180ms ease both;
-}
-
-::view-transition-new(root) {
-  animation: papers-page-in 380ms cubic-bezier(.22,.72,.24,1) both;
-}
-
-@keyframes papers-page-out {
-  to { opacity: 0; transform: translateX(-7px); }
-}
-
-@keyframes papers-page-in {
-  from { opacity: 0; transform: translateX(9px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-/* Keep transitions comfortable for users who reduce motion. */
 @media (prefers-reduced-motion: reduce) {
   .main-nav a,
   .main-nav a::before,
-  .main-nav a::after {
+  .main-nav a::after,
+  .main-nav a .nav-letter,
+  body.page-transition-leave,
+  body.page-transition-enter {
     animation: none !important;
     transition: none !important;
+    filter: none !important;
   }
 }
-
