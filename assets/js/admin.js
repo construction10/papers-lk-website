@@ -509,10 +509,10 @@
       const added = resource.created_at ? new Date(resource.created_at).toLocaleDateString() : "—";
       const typeClass = resource.resource_type === "short_note" ? "purple-file" : resource.resource_type === "marking_scheme" ? "green-file" : "";
       return `<tr>
-        <td><span class="file-mini ${typeClass}">PDF</span><span class="admin-resource-title">${escapeHtml(resource.title)}</span>${resource.description ? `<small class="admin-resource-description">${escapeHtml(resource.description)}</small>` : ""}</td>
+        <td><span class="file-mini ${typeClass}">PDF</span>${escapeHtml(resource.title)}</td>
         <td>${resource.level === "OL" ? "O/L" : "A/L"}</td>
         <td>${escapeHtml(subjectMap.get(resource.subject_id) || "Unknown")}</td>
-        <td><span class="admin-type-pill ${resourceTypeClass(resource.resource_type)}">${escapeHtml(resourceTypeLabel(resource.resource_type))}</span></td>
+        <td>${escapeHtml(resourceTypeLabel(resource.resource_type))}</td>
         <td><span class="status ${resource.is_published ? "published" : "draft"}">${resource.is_published ? "Published" : "Draft"}</span></td>
         <td>${escapeHtml(added)}</td>
       </tr>`;
@@ -527,10 +527,6 @@
       marking_scheme: "Marking Scheme",
       other: "Other"
     })[type] || type;
-  }
-
-  function resourceTypeClass(type) {
-    return `type-${String(type || "other").replace(/[^a-z0-9_-]/gi, "")}`;
   }
 
   function syncResourceTableFilters() {
@@ -600,7 +596,7 @@
       if (levelOrder) return levelOrder;
       const subjectCompare = (subjectMap.get(a.subject_id) || "").localeCompare(subjectMap.get(b.subject_id) || "");
       if (subjectCompare) return subjectCompare;
-      const typeOrder = { past_paper: 0, marking_scheme: 1, short_note: 2, model_paper: 3, other: 4 };
+      const typeOrder = { past_paper: 0, model_paper: 1, short_note: 2, marking_scheme: 3, other: 4 };
       const typeCompare = (typeOrder[a.resource_type] ?? 99) - (typeOrder[b.resource_type] ?? 99);
       return typeCompare || (Number(b.exam_year) || 0) - (Number(a.exam_year) || 0) || String(a.title).localeCompare(String(b.title));
     });
@@ -615,10 +611,10 @@
 
     tbody.innerHTML = visible.map(resource => `
       <tr>
-        <td><span class="file-mini">PDF</span><span class="admin-resource-title">${escapeHtml(resource.title)}</span>${resource.description ? `<small class="admin-resource-description">${escapeHtml(resource.description)}</small>` : ""}</td>
+        <td><span class="file-mini">PDF</span>${escapeHtml(resource.title)}</td>
         <td>${resource.level === "OL" ? "O/L" : "A/L"}</td>
         <td>${escapeHtml(subjectMap.get(resource.subject_id) || "Unknown")}</td>
-        <td><span class="admin-type-pill ${resourceTypeClass(resource.resource_type)}">${escapeHtml(resourceTypeLabel(resource.resource_type))}</span></td>
+        <td>${escapeHtml(resourceTypeLabel(resource.resource_type))}</td>
         <td><span class="status ${resource.is_published ? "published" : "draft"}">${resource.is_published ? "Published" : "Draft"}</span></td>
         <td>${resource.exam_year || "—"}</td>
         <td><div class="table-actions">
@@ -677,10 +673,8 @@
     ]);
     const totalEl = $("#totalResourcesStat");
     const publishedEl = $("#publishedResourcesStat");
-    const resourceNavCount = $("#resourceNavCount");
     if (totalEl) totalEl.textContent = total.error ? "—" : String(total.count ?? 0);
     if (publishedEl) publishedEl.textContent = published.error ? "—" : String(published.count ?? 0);
-    if (resourceNavCount) resourceNavCount.textContent = total.error ? "—" : String(total.count ?? 0);
   }
 
   function initLogin() {
@@ -714,12 +708,6 @@
 
     initNavigation();
     initLogin();
-    const dashboardDate = $("#dashboardDate");
-    if (dashboardDate) {
-      dashboardDate.textContent = new Intl.DateTimeFormat("en-LK", {
-        weekday: "long", day: "2-digit", month: "long", year: "numeric"
-      }).format(new Date()).toUpperCase();
-    }
     db.auth.onAuthStateChange(event => {
       if (event === "SIGNED_OUT") showLogin();
     });

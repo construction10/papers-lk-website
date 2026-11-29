@@ -1,67 +1,53 @@
-PAPERS.LK — SIMPLE CATEGORY FLOW + MATCHED ADMIN UPDATE
-Version: 2026-11-29 category-tabs-v3
+PAPERS.LK — SUBJECT-FIRST RESOURCE FLOW + RESPONSIVE NAVIGATION UPDATE
 
-STUDENT FLOW
-1. O/L or A/L level is selected (the level pages start with the relevant level).
-2. The student chooses a subject from the active Admin-managed subject list.
-3. Four consistent category tabs appear in this order:
-   Past Papers, Marking Schemes, Short Notes, Model Papers.
-4. Only published PDFs for the chosen level, subject and category are listed.
-5. A student downloads the PDF without signing in.
+This project update keeps the existing PAPERS.LK visual identity, colour palette,
+Supabase configuration, Admin authentication, PDF storage integration and
+published-resource download flow.
 
-SUBJECT LIST BEHAVIOUR
-- All active subjects for the selected level are listed, including subjects that do
-  not have published PDFs yet.
-- A subject with no published PDFs remains selectable; its category tabs show
-  zero items and explain that no published files are available yet.
-- Hidden/inactive subjects are not shown to students.
+WHAT CHANGED
 
-TOP NAVIGATION
-- Papers opens the shared flow and selects Past Papers by default after the
-  student chooses a level and subject.
-- Notes selects Short Notes by default.
-- Marking selects Marking Schemes by default.
-- O/L and A/L open the corresponding level flow.
-- The student can still switch to any of the four category tabs afterwards.
+1. Consistent mobile navigation
+   - The public menu toggle now opens and closes consistently on every public page.
+   - The menu closes after a link is selected, when clicking outside, on Escape,
+     and when resizing back to desktop width.
+   - The mobile menu has its own vertical scrolling area for smaller screens.
+   - Admin sidebar menu also closes reliably on mobile.
 
-VISUAL / ADMIN UPDATES
-- Uses the existing PAPERS.LK navy, gold/orange, blue, purple and teal category
-  colours rather than introducing a new visual identity.
-- Resource titles are displayed in a larger framed title area; resource descriptions
-  saved by the Admin are shown on the student page.
-- Category tabs and PDF cards are responsive for phone, tablet and desktop.
-- Admin upload type options and resource filters follow the same category order.
-- The Admin resource title field is prominent; description, level, type, subject,
-  year, PDF, publish state and existing table filters/actions remain available.
-- Admin resource rows show category-colour labels and descriptions.
-- Existing Subject Manager (O/L/A/L), Dashboard, Resources, Announcements,
-  Homepage, Messages, Analytics, Languages and Website Settings navigation/views
-  are retained. Existing Admin options/fields are not removed.
-- Existing CSS/JS URLs have a version query to help browsers refresh updated files.
+2. Subject-first public resource browsing
+   - O/L Resources page starts with active O/L subjects only.
+   - A/L Resources page starts with active A/L subjects only.
+   - Homepage, Papers, Notes and Marking pages first ask the visitor to choose
+     O/L or A/L, then a subject.
+   - After a subject is chosen, the visitor sees that subject's published
+     resources, with search, year, resource-type and sorting filters.
+   - Papers, Notes and Marking pages remain restricted to their matching types.
+   - Contact and About pages do not receive the subject browser.
 
-BACKEND / SECURITY
-- No database schema change and no SQL migration are required for this update.
-- Existing Supabase project URL and browser-safe publishable key are retained.
-- Existing Auth, RLS, private PDF Storage, upload/edit/delete/publish and signed
-  download logic are retained.
-- No secret/service_role key is included.
+3. Admin Subject Manager
+   - A separate Subjects panel has O/L Subjects and A/L Subjects tabs.
+   - Admin can create subjects for either level, rename a subject, and hide or
+     reactivate a subject.
+   - The active-level list displays the resource count for each subject.
+   - Upload forms continue to select only active subjects for the chosen level.
 
-IMPORTANT ADMIN FUNCTIONALITY NOTE
-- Resource and Subject management remain connected to the Supabase database.
-- In the previous project version, Homepage editor, Announcements, Messages,
-  Analytics, Languages and general Website Settings included preview/placeholder
-  areas. Their existing screens and controls are retained, but this update does
-  not add new database tables or claim those sections are fully persistent/live.
-  Connecting those areas as full CMS features would require a separate backend
-  schema and implementation.
+DATABASE / SECURITY
 
-GITHUB PATCH UPLOAD
-1. Extract the PATCH ZIP.
-2. Open the GitHub repository root and choose Add file > Upload files.
-3. Upload all files from the extracted patch, preserving their relative paths.
-4. Replace matching files and commit.
-5. Do not create a nested PAPERS_LK folder inside the repository.
-6. Do not run SQL for this update.
+- No new SQL migration is required for this update.
+- Existing subjects and resources tables are used.
+- No Student login or registration is added.
+- Existing Supabase URL and publishable key configuration is preserved.
+- Do not put a Supabase secret/service-role key in the frontend.
 
-Suggested commit message:
-Update category tabs and keep full Admin controls
+GITHUB UPDATE (PATCH ZIP)
+
+1. Extract the patch ZIP.
+2. Keep the included relative paths (admin.html, index.html, assets/..., etc.).
+3. In the existing papers-lk-website repository, use Add file > Upload files.
+4. Upload the extracted files/folders from the patch at the repository root.
+5. Confirm that paths are not nested (for example, assets/css/style.css,
+   NOT assets/assets/css/style.css and NOT PAPERS_LK_Frontend/assets/css/style.css).
+6. Commit the update and wait for GitHub Pages to deploy.
+7. On phone and desktop, hard-refresh the site before testing.
+
+The patch contains only the changed page, stylesheet and JavaScript files.
+The complete ZIP contains the full PAPERS_LK_Frontend project structure.

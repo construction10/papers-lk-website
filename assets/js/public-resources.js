@@ -2,12 +2,10 @@
   "use strict";
 
   const db = window.PAPERS_DB;
-  const resultsGrid = document.querySelector("#resourceGrid");
-  if (!resultsGrid) return;
+  const grid = document.querySelector("#resourceGrid");
+  if (!grid) return;
 
-  document.body.classList.add("resource-flow-page");
-
-  const TYPE_ORDER = ["past_paper", "marking_scheme", "short_note", "model_paper"];
+  const TYPE_ORDER = ["past_paper", "model_paper", "short_note", "marking_scheme", "other"];
   const TYPE_LABELS = {
     past_paper: "Past Papers",
     model_paper: "Model Papers",
@@ -15,198 +13,132 @@
     marking_scheme: "Marking Schemes",
     other: "Other Resources"
   };
-  const TYPE_ICONS = {
-    past_paper: "▤",
-    model_paper: "▧",
-    short_note: "▥",
-    marking_scheme: "✓",
-    other: "＋"
+  const TYPE_DESCRIPTIONS = {
+    past_paper: "Official and school examination papers for practice.",
+    model_paper: "Model and practice papers to prepare for examinations.",
+    short_note: "Revision notes and concise subject guides.",
+    marking_scheme: "Answer guides and marking criteria.",
+    other: "Additional learning materials."
   };
 
-  const pageLevel = resultsGrid.dataset.level || "ALL";
-  const focusType = resultsGrid.dataset.focusType || "";
-  const TYPE_CLASS = type => `type-${String(type || "other").replace(/[^a-z0-9_-]/gi, "")}`;
+  const pageLevel = grid.dataset.level || "ALL";
+  const allowedTypes = (grid.dataset.types || "").split(",").map(value => value.trim()).filter(Boolean);
+  const pageTypeOrder = allowedTypes.length ? TYPE_ORDER.filter(type => allowedTypes.includes(type)) : TYPE_ORDER;
+  const search = document.querySelector("#resourceSearch");
+  const subjectFilter = document.querySelector("#subjectFilter");
+  const yearFilter = document.querySelector("#yearFilter");
+  const levelFilter = document.querySelector("#levelFilter");
+  const sortFilter = document.querySelector("#sortFilter");
+  const resultCount = document.querySelector("#resourceResultCount");
+  const clearButton = document.querySelector("#clearResourceFilters");
+  const filterButtons = [...document.querySelectorAll("#filters .filter")];
+  const filterPanel = document.querySelector(".resource-filter-panel");
+  const resourceSection = grid.closest(".resources-section") || grid.parentElement;
 
   let resources = [];
   let subjects = [];
+  let subjectMap = new Map();
+  let activeType = "all";
   let selectedLevel = pageLevel === "ALL" ? null : pageLevel;
   let selectedSubjectId = null;
-  let selectedType = null;
 
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 
-  const browser = document.createElement("div");
-  browser.className = "simple-resource-flow";
-  browser.id = "simpleResourceFlow";
-  browser.innerHTML = `
-    <section class="flow-step level-choice-step" id="levelChoiceStep" ${pageLevel === "ALL" ? "" : "hidden"}>
-      <div class="flow-step-heading"><h2>Choose your level</h2><p>Select the examination level to continue.</p></div>
-      <div class="level-choice-grid">
-        <button class="level-choice-card ol-choice" type="button" data-level-choice="OL">
-          <span class="level-choice-grade">GRADES 6–11</span><strong>O/L</strong><span>Ordinary Level</span><b>Continue <span aria-hidden="true">→</span></b>
-        </button>
-        <button class="level-choice-card al-choice" type="button" data-level-choice="AL">
-          <span class="level-choice-grade">GRADES 12–13</span><strong>A/L</strong><span>Advanced Level</span><b>Continue <span aria-hidden="true">→</span></b>
-        </button>
-      </div>
-    </section>
-
-    <section class="flow-step subject-choice-step" id="subjectChoiceStep" ${pageLevel === "ALL" ? "hidden" : ""}>
-      <div class="flow-step-heading"><h2>Choose a subject</h2><p>Choose a subject to view its available PDFs.</p></div>
-      <button class="flow-back-link" id="changeExamLevel" type="button" ${pageLevel === "ALL" ? "" : "hidden"}>← Change level</button>
-      <div class="subject-choice-grid" id="subjectChoiceGrid" aria-live="polite"><div class="flow-loading">Loading subjects…</div></div>
-    </section>
-
-    <div class="selected-subject-toolbar" id="selectedSubjectToolbar" hidden>
-      <div class="selected-subject-copy"><small id="selectedSubjectLevel"></small><strong id="selectedSubjectName"></strong></div>
-      <div class="selected-subject-actions">
-        <button class="flow-back-link" id="changeSubject" type="button">← Change subject</button>
-        <button class="flow-back-link" id="changeLevelFromSubject" type="button" ${pageLevel === "ALL" ? "" : "hidden"}>Change level</button>
-      </div>
-    </div>
-
-    <section class="flow-step type-choice-step" id="typeChoiceStep" hidden>
-      <div class="flow-step-heading"><h2>Choose what you need</h2><p>Pick a category to see the matching PDFs.</p></div>
-      <div class="resource-type-tabs" id="resourceTypeTabs" role="tablist" aria-label="Resource categories"></div>
-    </section>
-
-    <section class="selected-resources-heading" id="selectedResourcesHeading" hidden>
-      <div><span class="selected-resources-kicker">AVAILABLE MATERIALS</span><h2 id="selectedTypeName"></h2></div>
-      <span class="selected-resource-count" id="selectedResourceCount"></span>
-    </section>
-  `;
-
-  resultsGrid.parentElement.insertBefore(browser, resultsGrid);
-  resultsGrid.hidden = true;
-  resultsGrid.classList.add("simple-resource-results");
-
-  const levelStep = browser.querySelector("#levelChoiceStep");
-  const subjectStep = browser.querySelector("#subjectChoiceStep");
-  const subjectGrid = browser.querySelector("#subjectChoiceGrid");
-  const selectedSubjectToolbar = browser.querySelector("#selectedSubjectToolbar");
-  const selectedSubjectName = browser.querySelector("#selectedSubjectName");
-  const selectedSubjectLevel = browser.querySelector("#selectedSubjectLevel");
-  const typeStep = browser.querySelector("#typeChoiceStep");
-  const typeTabs = browser.querySelector("#resourceTypeTabs");
-  const selectedResourcesHeading = browser.querySelector("#selectedResourcesHeading");
-  const selectedTypeName = browser.querySelector("#selectedTypeName");
-  const selectedResourceCount = browser.querySelector("#selectedResourceCount");
-
-  function getSubjectResources(subjectId) {
-    return resources.filter(item => item.subject_id === subjectId && item.level === selectedLevel);
+  function typeLabel(type) {
+    return ({
+      past_paper: "Past Paper",
+      model_paper: "Model Paper",
+      short_note: "Short Notes",
+      marking_scheme: "Marking Scheme",
+      other: "Other Resource"
+    })[type] || "Resource";
   }
 
-  function sortedResources(items) {
-    return [...items].sort((a, b) => {
-      const yearDiff = (Number(b.exam_year) || 0) - (Number(a.exam_year) || 0);
-      if (yearDiff) return yearDiff;
-      return (Date.parse(b.created_at || "") || 0) - (Date.parse(a.created_at || "") || 0);
-    });
+  function visualClass(type) {
+    if (type === "short_note") return "visual-purple";
+    if (type === "marking_scheme") return "visual-green";
+    if (type === "model_paper") return "visual-blue";
+    return "visual-orange";
+  }
+
+  // Build a consistent subject-first flow on every resource library page.
+  // The contact page does not load this script, so it is intentionally untouched.
+  const subjectBrowser = document.createElement("div");
+  subjectBrowser.className = "subject-first-browser reveal visible";
+  subjectBrowser.id = "subjectFirstBrowser";
+  subjectBrowser.innerHTML = `
+    <section class="subject-step level-choice-step" id="levelChoiceStep" ${pageLevel === "ALL" ? "" : "hidden"}>
+      <div class="subject-step-heading">
+        <span class="subject-step-kicker">STEP 01</span>
+        <h2>Choose your exam level</h2>
+        <p>Start by selecting O/L or A/L. We will show only the subjects for that level.</p>
+      </div>
+      <div class="level-choice-grid">
+        <button class="level-choice-card ol-choice" type="button" data-level-choice="OL">
+          <span class="level-choice-grade">GRADES 6–11</span><strong>O/L</strong><span>Ordinary Level subjects</span><b>Choose O/L ↗</b>
+        </button>
+        <button class="level-choice-card al-choice" type="button" data-level-choice="AL">
+          <span class="level-choice-grade">GRADES 12–13</span><strong>A/L</strong><span>Advanced Level subjects</span><b>Choose A/L ↗</b>
+        </button>
+      </div>
+    </section>
+    <section class="subject-step subject-choice-step" id="subjectChoiceStep" ${pageLevel === "ALL" ? "hidden" : ""}>
+      <div class="subject-step-heading">
+        <span class="subject-step-kicker" id="subjectStepKicker">STEP 01 · O/L</span>
+        <h2>Choose your subject</h2>
+        <p>Select a subject first. Its papers, notes and marking schemes will appear next.</p>
+      </div>
+      <button class="subject-back-level" id="changeExamLevel" type="button" ${pageLevel === "ALL" ? "" : "hidden"}>← Change exam level</button>
+      <div class="subject-choice-grid" id="subjectChoiceGrid" aria-live="polite">
+        <div class="subject-choice-loading">Loading available subjects…</div>
+      </div>
+    </section>
+    <div class="selected-subject-toolbar" id="selectedSubjectToolbar" hidden>
+      <div class="selected-subject-copy"><span>SELECTED SUBJECT</span><strong id="selectedSubjectName"></strong><small id="selectedSubjectLevel"></small></div>
+      <button class="subject-change-button" id="changeSubject" type="button">← Change subject</button>
+    </div>`;
+
+  if (filterPanel && resourceSection) resourceSection.insertBefore(subjectBrowser, filterPanel);
+  else grid.parentElement.insertBefore(subjectBrowser, grid);
+
+  if (filterPanel) filterPanel.hidden = true;
+  grid.hidden = true;
+
+  const levelChoiceStep = subjectBrowser.querySelector("#levelChoiceStep");
+  const subjectChoiceStep = subjectBrowser.querySelector("#subjectChoiceStep");
+  const subjectChoiceGrid = subjectBrowser.querySelector("#subjectChoiceGrid");
+  const selectedSubjectToolbar = subjectBrowser.querySelector("#selectedSubjectToolbar");
+  const selectedSubjectName = subjectBrowser.querySelector("#selectedSubjectName");
+  const selectedSubjectLevel = subjectBrowser.querySelector("#selectedSubjectLevel");
+
+  function getSubjectResources(subjectId) {
+    return resources.filter(item => item.subject_id === subjectId);
   }
 
   function renderSubjectChoices() {
+    if (!subjectChoiceGrid) return;
     const visibleSubjects = subjects
-      .filter(subject => subject.level === selectedLevel)
+      .filter(subject => !selectedLevel || subject.level === selectedLevel)
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
     if (!visibleSubjects.length) {
-      subjectGrid.innerHTML = `
-        <div class="flow-empty">
-          <h3>No subjects added yet</h3>
-          <p>Subjects for this level will appear here when the administrator adds them.</p>
-        </div>`;
+      subjectChoiceGrid.innerHTML = `<div class="public-empty subject-empty"><span>▦</span><h3>No subjects available yet</h3><p>The administrator has not added any active ${selectedLevel === "OL" ? "O/L" : "A/L"} subjects yet.</p></div>`;
       return;
     }
 
-    subjectGrid.innerHTML = visibleSubjects.map(subject => {
+    subjectChoiceGrid.innerHTML = visibleSubjects.map(subject => {
       const count = getSubjectResources(subject.id).length;
-      const availability = count === 0 ? "No published PDFs yet" : `${count} ${count === 1 ? "PDF available" : "PDFs available"}`;
+      const levelLabel = subject.level === "OL" ? "O/L SUBJECT" : "A/L SUBJECT";
       return `
         <button class="subject-choice-card" type="button" data-subject-id="${escapeHtml(subject.id)}">
-          <span class="subject-choice-copy"><strong>${escapeHtml(subject.name)}</strong><small>${availability}</small></span>
-          <b aria-hidden="true">→</b>
+          <span class="subject-choice-level">${levelLabel}</span>
+          <strong>${escapeHtml(subject.name)}</strong>
+          <small>${count} published ${count === 1 ? "resource" : "resources"}</small>
+          <span class="subject-choice-arrow" aria-hidden="true">↗</span>
         </button>`;
     }).join("");
-  }
-
-  function renderTypeTabs() {
-    if (!selectedSubjectId) return;
-    const items = getSubjectResources(selectedSubjectId);
-    const hasOther = items.some(item => item.resource_type === "other");
-    const visibleTypes = hasOther ? [...TYPE_ORDER, "other"] : TYPE_ORDER;
-
-    typeTabs.innerHTML = visibleTypes.map(type => {
-      const count = items.filter(item => item.resource_type === type).length;
-      const active = selectedType === type;
-      return `
-        <button class="resource-type-tab ${TYPE_CLASS(type)} ${active ? "active" : ""}" type="button"
-          role="tab" aria-selected="${active ? "true" : "false"}"
-          data-resource-type="${type}">
-          <span class="resource-tab-icon" aria-hidden="true">${TYPE_ICONS[type]}</span>
-          <span class="resource-tab-copy"><strong>${TYPE_LABELS[type]}</strong><small>${count} ${count === 1 ? "PDF" : "PDFs"}</small></span>
-          <span class="resource-tab-arrow" aria-hidden="true">→</span>
-        </button>`;
-    }).join("");
-  }
-
-  function renderResourceCard(item) {
-    const year = item.exam_year ? `<span class="simple-resource-meta">${escapeHtml(item.exam_year)}</span>` : "";
-    const description = item.description
-      ? `<p class="simple-resource-description">${escapeHtml(item.description)}</p>`
-      : "";
-    return `
-      <article class="simple-resource-card ${TYPE_CLASS(item.resource_type)}">
-        <div class="simple-resource-copy">
-          <div class="simple-resource-meta-row">
-            <span class="simple-resource-type-label">${escapeHtml(TYPE_LABELS[item.resource_type] || "Resource")}</span>
-            ${year}
-          </div>
-          <div class="simple-resource-title-box"><h3>${escapeHtml(item.title)}</h3></div>
-          ${description}
-        </div>
-        <button class="simple-download-button" type="button" data-download-path="${escapeHtml(item.file_path)}">
-          Download PDF <span aria-hidden="true">↓</span>
-        </button>
-      </article>`;
-  }
-
-  function showResourcesForType(type) {
-    const allowed = TYPE_ORDER.includes(type) || type === "other";
-    if (!allowed || !selectedSubjectId) return;
-
-    selectedType = type;
-    renderTypeTabs();
-    const matching = sortedResources(getSubjectResources(selectedSubjectId)
-      .filter(item => item.resource_type === type));
-
-    selectedTypeName.textContent = TYPE_LABELS[type] || "Resources";
-    selectedResourceCount.textContent = `${matching.length} ${matching.length === 1 ? "PDF" : "PDFs"}`;
-    selectedResourcesHeading.hidden = false;
-    resultsGrid.hidden = false;
-
-    if (!matching.length) {
-      resultsGrid.innerHTML = `
-        <div class="flow-empty resource-empty-state">
-          <h3>No ${escapeHtml(TYPE_LABELS[type] || "resources")} available yet</h3>
-          <p>When this subject has a published PDF in this category, it will appear here.</p>
-        </div>`;
-      return;
-    }
-
-    resultsGrid.innerHTML = matching.map(renderResourceCard).join("");
-    resultsGrid.querySelectorAll(".simple-resource-card").forEach((card, index) => {
-      card.style.setProperty("--card-index", index);
-      card.classList.add("is-visible");
-    });
-  }
-
-  function resetSelectedResourceView() {
-    selectedType = null;
-    selectedResourcesHeading.hidden = true;
-    resultsGrid.hidden = true;
-    resultsGrid.innerHTML = "";
   }
 
   function openSubject(subjectId) {
@@ -215,134 +147,305 @@
 
     selectedSubjectId = subject.id;
     selectedSubjectName.textContent = subject.name;
-    selectedSubjectLevel.textContent = subject.level === "OL" ? "ORDINARY LEVEL · O/L" : "ADVANCED LEVEL · A/L";
-    levelStep.hidden = true;
-    subjectStep.hidden = true;
+    selectedSubjectLevel.textContent = subject.level === "OL" ? "Ordinary Level · O/L" : "Advanced Level · A/L";
+    levelChoiceStep.hidden = true;
+    subjectChoiceStep.hidden = true;
     selectedSubjectToolbar.hidden = false;
-    typeStep.hidden = false;
 
-    resetSelectedResourceView();
-    renderTypeTabs();
-
-    // Top navigation shortcuts (Papers, Notes, Marking) open their matching
-    // category automatically, while O/L and A/L pages let the student choose.
-    if (focusType && (TYPE_ORDER.includes(focusType) || focusType === "other")) {
-      showResourcesForType(focusType);
-    }
+    if (filterPanel) filterPanel.hidden = false;
+    grid.hidden = false;
+    resetFilterValues();
+    updateFilterOptions();
+    renderResults();
   }
 
   function backToSubjects() {
     selectedSubjectId = null;
     selectedSubjectToolbar.hidden = true;
-    typeStep.hidden = true;
-    resetSelectedResourceView();
-    subjectStep.hidden = false;
-    levelStep.hidden = true;
+    if (filterPanel) filterPanel.hidden = true;
+    grid.hidden = true;
+    if (pageLevel === "ALL" && !selectedLevel) {
+      levelChoiceStep.hidden = false;
+      subjectChoiceStep.hidden = true;
+    } else {
+      levelChoiceStep.hidden = true;
+      subjectChoiceStep.hidden = false;
+    }
+    resetFilterValues();
     renderSubjectChoices();
   }
 
   function backToLevels() {
-    selectedLevel = null;
     selectedSubjectId = null;
+    selectedLevel = null;
     selectedSubjectToolbar.hidden = true;
-    typeStep.hidden = true;
-    resetSelectedResourceView();
-    subjectStep.hidden = true;
-    levelStep.hidden = false;
+    subjectChoiceStep.hidden = true;
+    levelChoiceStep.hidden = false;
+    if (filterPanel) filterPanel.hidden = true;
+    grid.hidden = true;
+    resetFilterValues();
   }
 
-  browser.addEventListener("click", event => {
-    const levelButton = event.target.closest("[data-level-choice]");
-    if (levelButton) {
-      selectedLevel = levelButton.dataset.levelChoice;
-      levelStep.hidden = true;
-      subjectStep.hidden = false;
-      renderSubjectChoices();
+  function resetFilterValues() {
+    if (search) search.value = "";
+    if (subjectFilter) subjectFilter.value = "all";
+    if (yearFilter) yearFilter.value = "all";
+    if (levelFilter) levelFilter.value = selectedLevel || "all";
+    if (sortFilter) sortFilter.value = "year-desc";
+    activeType = "all";
+    filterButtons.forEach(button => button.classList.toggle("active", button.dataset.filter === "all"));
+  }
+
+  function sortResources(items) {
+    const sorted = [...items];
+    const mode = sortFilter?.value || "year-desc";
+    const dateValue = item => Date.parse(item.created_at || "") || 0;
+    const yearValue = item => Number(item.exam_year) || 0;
+
+    sorted.sort((a, b) => {
+      if (mode === "year-asc") return (yearValue(a) || 9999) - (yearValue(b) || 9999) || dateValue(b) - dateValue(a);
+      if (mode === "title-asc") return String(a.title || "").localeCompare(String(b.title || ""), undefined, { sensitivity: "base" });
+      if (mode === "oldest") return dateValue(a) - dateValue(b);
+      if (mode === "newest") return dateValue(b) - dateValue(a);
+      return yearValue(b) - yearValue(a) || dateValue(b) - dateValue(a);
+    });
+    return sorted;
+  }
+
+  function selectedResources() {
+    if (!selectedSubjectId) return [];
+    const query = (search?.value || "").trim().toLocaleLowerCase();
+    const selectedYear = yearFilter?.value || "all";
+    const activeLevel = selectedLevel || pageLevel;
+
+    const filtered = resources.filter(item => {
+      const subject = subjectMap.get(item.subject_id) || "General";
+      const text = [
+        item.title,
+        item.description,
+        item.original_file_name,
+        subject,
+        item.level === "OL" ? "O/L Ordinary Level" : "A/L Advanced Level",
+        item.exam_year,
+        typeLabel(item.resource_type)
+      ].join(" ").toLocaleLowerCase();
+
+      return item.subject_id === selectedSubjectId
+        && item.level === activeLevel
+        && (!query || text.includes(query))
+        && (activeType === "all" || item.resource_type === activeType)
+        && (selectedYear === "all" || String(item.exam_year || "") === selectedYear);
+    });
+
+    return sortResources(filtered);
+  }
+
+  function renderCard(item) {
+    const subject = subjectMap.get(item.subject_id) || "General";
+    const levelLabel = item.level === "OL" ? "O/L" : "A/L";
+    const description = item.description || "Download this study resource and prepare with confidence.";
+    const searchValue = `${item.title} ${description} ${subject} ${levelLabel} ${item.exam_year || ""} ${typeLabel(item.resource_type)} ${item.original_file_name || ""}`;
+
+    return `
+      <article class="resource-card reveal" data-type="${escapeHtml(item.resource_type)}" data-level="${escapeHtml(item.level)}" data-subject="${escapeHtml(item.subject_id)}" data-year="${escapeHtml(item.exam_year || "")}" data-search="${escapeHtml(searchValue)}">
+        <div class="resource-visual ${visualClass(item.resource_type)}">
+          <span class="file-badge">PDF</span><div class="big-file">▤</div>
+          <span class="visual-caption">${escapeHtml(item.exam_year || "GENERAL")} / ${escapeHtml(levelLabel)}</span>
+        </div>
+        <div class="resource-info">
+          <div class="resource-meta"><span>${escapeHtml(levelLabel)} · ${escapeHtml(subject.toUpperCase())}</span><span class="new-tag">${escapeHtml(typeLabel(item.resource_type).toUpperCase())}</span></div>
+          <h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(description)}</p>
+          <div class="resource-footer"><span>PDF DOCUMENT${item.exam_year ? ` · ${escapeHtml(item.exam_year)}` : ""}</span><a href="#download" data-download-path="${escapeHtml(item.file_path)}" aria-label="Download ${escapeHtml(item.title)}" title="Download PDF">↓</a></div>
+        </div>
+      </article>`;
+  }
+
+  function renderGroup(items, type) {
+    if (!items.length) return "";
+    return `
+      <section class="resource-type-group" aria-labelledby="group-${type}">
+        <div class="resource-type-heading"><div><h3 id="group-${type}">${TYPE_LABELS[type] || "Other Resources"}</h3><p>${TYPE_DESCRIPTIONS[type] || "Additional learning materials."}</p></div>
+          <span class="resource-group-count">${items.length} ${items.length === 1 ? "resource" : "resources"}</span>
+        </div>
+        <div class="resource-grid-inner">${items.map(renderCard).join("")}</div>
+      </section>`;
+  }
+
+  function renderResults() {
+    if (!selectedSubjectId) return;
+    const visible = selectedResources();
+    const scoped = getSubjectResources(selectedSubjectId).filter(item => item.level === selectedLevel);
+    const subject = subjects.find(item => item.id === selectedSubjectId);
+
+    if (resultCount) {
+      resultCount.textContent = `Showing ${visible.length} of ${scoped.length} published ${scoped.length === 1 ? "resource" : "resources"} for ${subject?.name || "this subject"}`;
+    }
+
+    if (!scoped.length) {
+      grid.innerHTML = `<div class="public-empty"><span>▤</span><h3>No resources published for ${escapeHtml(subject?.name || "this subject")} yet</h3><p>More study materials will appear here when the PAPERS.LK admin publishes them.</p><button class="clear-inline" type="button" data-back-to-subjects>← Choose another subject</button></div>`;
       return;
     }
 
-    const subjectButton = event.target.closest("[data-subject-id]");
-    if (subjectButton && !subjectButton.disabled) {
-      openSubject(subjectButton.dataset.subjectId);
+    if (!visible.length) {
+      grid.innerHTML = '<div class="public-empty"><span>⌕</span><h3>No matching resources</h3><p>Try another search or clear some filters to see more study materials.</p><button class="clear-inline" type="button" data-clear-resource-filters>Clear filters</button></div>';
       return;
     }
 
-    const typeButton = event.target.closest("[data-resource-type]");
-    if (typeButton) {
-      showResourcesForType(typeButton.dataset.resourceType);
-      return;
-    }
+    const grouped = pageTypeOrder.map(type => renderGroup(visible.filter(item => item.resource_type === type), type)).join("");
+    grid.innerHTML = grouped || '<div class="public-empty"><h3>No resources match this resource type</h3><p>Choose another type or clear the filters.</p><button class="clear-inline" type="button" data-clear-resource-filters>Clear filters</button></div>';
+    grid.querySelectorAll(".reveal").forEach(element => element.classList.add("visible"));
+  }
 
-    if (event.target.closest("#changeExamLevel") || event.target.closest("#changeLevelFromSubject")) {
-      backToLevels();
-      return;
-    }
+  function populateSelect(select, entries, firstLabel, valueOf, labelOf) {
+    if (!select) return;
+    const previous = select.value || "all";
+    select.innerHTML = `<option value="all">${escapeHtml(firstLabel)}</option>${entries.map(entry => `<option value="${escapeHtml(valueOf(entry))}">${escapeHtml(labelOf(entry))}</option>`).join("")}`;
+    if ([...select.options].some(option => option.value === previous)) select.value = previous;
+  }
 
-    if (event.target.closest("#changeSubject")) backToSubjects();
-  });
+  function updateFilterOptions() {
+    const subjectResources = selectedSubjectId ? getSubjectResources(selectedSubjectId) : [];
+    const years = [...new Set(subjectResources.map(item => item.exam_year).filter(Boolean).map(String))]
+      .sort((a, b) => Number(b) - Number(a));
+    populateSelect(yearFilter, years, "All years", year => year, year => year);
 
-  resultsGrid.addEventListener("click", async event => {
-    const button = event.target.closest("[data-download-path]");
-    if (!button) return;
-    const filePath = button.dataset.downloadPath;
-    if (!filePath || !db) return;
+    const subjectField = subjectFilter?.closest(".resource-filter-field");
+    const levelField = levelFilter?.closest(".resource-filter-field");
+    if (subjectField) subjectField.hidden = true;
+    if (levelField) levelField.hidden = true;
+  }
 
-    const originalText = button.innerHTML;
-    button.disabled = true;
-    button.innerHTML = "Preparing PDF…";
-    const downloadWindow = window.open("about:blank", "_blank");
-    if (downloadWindow) downloadWindow.opener = null;
-
-    try {
-      const { data, error } = await db.storage.from("resource-pdfs").createSignedUrl(filePath, 600);
-      if (error || !data?.signedUrl) throw error || new Error("Signed download link was not returned.");
-      if (downloadWindow) downloadWindow.location.href = data.signedUrl;
-      else window.location.href = data.signedUrl;
-    } catch (error) {
-      if (downloadWindow) downloadWindow.close();
-      button.disabled = false;
-      button.innerHTML = originalText;
-      console.error("PDF download failed:", error);
-      alert("This PDF is not available at the moment. Please try again later.");
-    }
-  });
+  function clearFilters() {
+    resetFilterValues();
+    renderResults();
+  }
 
   async function loadResources() {
     if (!db) {
-      subjectGrid.innerHTML = '<div class="flow-empty"><h3>Resources are unavailable</h3><p>Please refresh the page or contact the site administrator.</p></div>';
+      subjectChoiceGrid.innerHTML = '<div class="public-empty"><h3>Resources could not be loaded</h3><p>The Supabase client is not configured. Please refresh later.</p></div>';
       return;
     }
 
-    subjectGrid.innerHTML = '<div class="flow-loading">Loading subjects…</div>';
-    const [resourceResult, subjectResult] = await Promise.all([
-      db.from("resources")
-        .select("id, subject_id, level, resource_type, title, description, exam_year, file_path, original_file_name, created_at")
-        .eq("is_published", true)
-        .order("exam_year", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .then(result => result),
-      db.from("subjects")
-        .select("id, level, name, slug")
-        .eq("is_active", true)
-        .order("name", { ascending: true })
-        .then(result => result)
-    ]);
+    subjectChoiceGrid.innerHTML = '<div class="subject-choice-loading">Loading available subjects…</div>';
 
-    if (resourceResult.error || subjectResult.error) {
-      const reason = resourceResult.error || subjectResult.error;
-      console.error("Public resource query failed:", reason);
-      subjectGrid.innerHTML = '<div class="flow-empty"><h3>Could not load study materials</h3><p>Please refresh the page. If the problem continues, the administrator should check the resource database access.</p></div>';
+    let resourceQuery = db.from("resources")
+      .select("id, subject_id, level, resource_type, title, description, exam_year, file_path, original_file_name, created_at")
+      .eq("is_published", true)
+      .order("exam_year", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+
+    if (pageLevel !== "ALL") resourceQuery = resourceQuery.eq("level", pageLevel);
+    if (allowedTypes.length) resourceQuery = resourceQuery.in("resource_type", allowedTypes);
+
+    let subjectQuery = db.from("subjects")
+      .select("id, level, name, slug")
+      .eq("is_active", true)
+      .order("name", { ascending: true });
+    if (pageLevel !== "ALL") subjectQuery = subjectQuery.eq("level", pageLevel);
+
+    const [resourceResult, subjectResult] = await Promise.all([resourceQuery, subjectQuery]);
+    if (resourceResult.error) {
+      console.error("Public resource query failed:", resourceResult.error);
+      subjectChoiceGrid.innerHTML = '<div class="public-empty"><h3>Could not load resources</h3><p>Please refresh this page. If the problem continues, the site administrator should check Supabase Data API and RLS settings.</p></div>';
+      return;
+    }
+    if (subjectResult.error) {
+      console.error("Public subject query failed:", subjectResult.error);
+      subjectChoiceGrid.innerHTML = '<div class="public-empty"><h3>Could not load subjects</h3><p>Please refresh this page. If the problem continues, the site administrator should check the subjects table permissions.</p></div>';
       return;
     }
 
-    resources = (resourceResult.data || []).filter(item => pageLevel === "ALL" || item.level === pageLevel);
-    subjects = (subjectResult.data || []).filter(item => pageLevel === "ALL" || item.level === pageLevel);
+    resources = resourceResult.data || [];
+    subjects = subjectResult.data || [];
+    subjectMap = new Map(subjects.map(subject => [subject.id, subject.name]));
     renderSubjectChoices();
+    updateFilterOptions();
+    document.dispatchEvent(new CustomEvent("papers:resources-rendered"));
   }
 
+  subjectChoiceGrid.addEventListener("click", event => {
+    const button = event.target.closest("[data-subject-id]");
+    if (!button) return;
+    openSubject(button.dataset.subjectId);
+  });
+
+  subjectBrowser.addEventListener("click", event => {
+    const levelButton = event.target.closest("[data-level-choice]");
+    if (levelButton) {
+      selectedLevel = levelButton.dataset.levelChoice;
+      subjectChoiceStep.hidden = false;
+      levelChoiceStep.hidden = true;
+      const kicker = subjectBrowser.querySelector("#subjectStepKicker");
+      kicker.textContent = selectedLevel === "OL" ? "STEP 02 · O/L" : "STEP 02 · A/L";
+      renderSubjectChoices();
+      return;
+    }
+    if (event.target.closest("#changeExamLevel")) {
+      backToLevels();
+      return;
+    }
+    if (event.target.closest("#changeSubject") || event.target.closest("[data-back-to-subjects]")) {
+      backToSubjects();
+      return;
+    }
+  });
+
+  if (grid) {
+    grid.addEventListener("click", async event => {
+      const clear = event.target.closest("[data-clear-resource-filters]");
+      if (clear) {
+        clearFilters();
+        return;
+      }
+      const back = event.target.closest("[data-back-to-subjects]");
+      if (back) {
+        backToSubjects();
+        return;
+      }
+
+      const link = event.target.closest("[data-download-path]");
+      if (!link) return;
+      event.preventDefault();
+      const filePath = link.dataset.downloadPath;
+      if (!filePath || !db) return;
+
+      const originalText = link.textContent;
+      link.textContent = "…";
+      link.setAttribute("aria-busy", "true");
+      const downloadWindow = window.open("about:blank", "_blank");
+      if (downloadWindow) downloadWindow.opener = null;
+      const { data, error } = await db.storage.from("resource-pdfs").createSignedUrl(filePath, 600);
+      link.textContent = originalText;
+      link.removeAttribute("aria-busy");
+
+      if (error || !data?.signedUrl) {
+        if (downloadWindow) downloadWindow.close();
+        alert("This PDF is not available at the moment. Please try again later.");
+        console.error("PDF signed URL failed:", error);
+        return;
+      }
+      if (downloadWindow) downloadWindow.location.href = data.signedUrl;
+      else window.location.href = data.signedUrl;
+    });
+  }
+
+  filterButtons.forEach(button => button.addEventListener("click", () => {
+    filterButtons.forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    activeType = button.dataset.filter || "all";
+    renderResults();
+  }));
+
+  [search, subjectFilter, yearFilter, levelFilter, sortFilter].forEach(control => {
+    control?.addEventListener(control === search ? "input" : "change", renderResults);
+  });
+  clearButton?.addEventListener("click", clearFilters);
+
   if (pageLevel !== "ALL") {
-    levelStep.hidden = true;
-    subjectStep.hidden = false;
+    subjectChoiceStep.hidden = false;
+    levelChoiceStep.hidden = true;
+    const kicker = subjectBrowser.querySelector("#subjectStepKicker");
+    kicker.textContent = pageLevel === "OL" ? "STEP 01 · O/L" : "STEP 01 · A/L";
   }
 
   loadResources();

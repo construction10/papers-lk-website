@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d1c">
   <meta name="description" content="Find marking schemes for O/L and A/L examinations, organized by subject and year."><title>Marking Schemes | PAPERS.LK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261129-dark-purple-v1">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="resource-flow-page">
+<body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="PAPERS.LK home"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-name">PAPERS<span>.LK</span><small>LEARN · PRACTICE · SUCCEED</small></span></a>
@@ -18,12 +18,25 @@
   <main>
     <section class="section level-page-intro"><div class="eyebrow"><span class="eyebrow-dot"></span><span>PAPERS.LK · ANSWER GUIDES</span><span class="eyebrow-line"></span></div><h1>Marking <em>Schemes</em><span class="title-period">.</span></h1><p>Find marking schemes for O/L and A/L examinations, organized by subject and year.</p><a class="button button-ghost level-back" href="index.html">← Back to homepage</a></section>
     <section class="section resources-section level-resources" id="resources">
-      
-      
-      <div class="resource-groups" id="resourceGrid" data-level="ALL" data-focus-type="marking_scheme" data-live="supabase"><div class="public-empty"><span>◌</span><h3>Loading resources…</h3><p>Connecting to the PAPERS.LK resource library.</p></div></div>
+      <div class="section-heading"><div><span class="section-kicker">PUBLISHED STUDY MATERIALS</span><h2>Find the right <em>resource.</em></h2></div><p>Use search and filters to find exactly what you need.</p></div>
+      <div class="resource-filter-panel reveal">
+  <div class="resource-filter-top">
+    <label class="search-box"><span>⌕</span><input id="resourceSearch" type="search" placeholder="Search title, subject, year or keyword..." aria-label="Search resources"><kbd>Ctrl K</kbd></label>
+    <div class="resource-select-filters">
+      <label class="resource-filter-field"><span>Subject</span><select id="subjectFilter"><option value="all">All subjects</option></select></label>
+      <label class="resource-filter-field"><span>Year</span><select id="yearFilter"><option value="all">All years</option></select></label>
+      <label class="resource-filter-field" id="levelFilterWrap"><span>Level</span><select id="levelFilter"><option value="all">O/L & A/L</option><option value="OL">O/L</option><option value="AL">A/L</option></select></label>
+      <label class="resource-filter-field"><span>Sort by</span><select id="sortFilter"><option value="year-desc">Exam year: newest</option><option value="newest">Recently added</option><option value="oldest">Oldest added</option><option value="year-asc">Exam year: oldest</option><option value="title-asc">Title: A–Z</option></select></label>
+    </div>
+  </div>
+  <div class="resource-filter-bottom"><div class="filter-list" id="filters" aria-label="Filter by resource type"><button class="filter active" type="button" data-filter="all">All marking schemes</button><button class="filter" type="button" data-filter="marking_scheme">Marking Schemes</button></div><button class="clear-filters-button" id="clearResourceFilters" type="button">Clear filters</button></div>
+  <p class="resource-result-count" id="resourceResultCount" aria-live="polite">Loading published resources…</p>
+</div>
+      <div class="resource-groups" id="resourceGrid" data-level="ALL" data-types="marking_scheme" data-live="supabase"><div class="public-empty"><span>◌</span><h3>Loading resources…</h3><p>Connecting to the PAPERS.LK resource library.</p></div></div>
+      <p class="demo-note">Only published marking schemes appear on this page. No student login is required.</p>
     </section>
   </main>
   <footer id="footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="index.html"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-name">PAPERS<span>.LK</span><small>LEARN · PRACTICE · SUCCEED</small></span></a><p>Your learning journey deserves the right resources. Let's make every study session count.</p></div><div class="footer-col"><b>QUICK LINKS</b><a href="index.html">Home</a><a href="papers.html">Papers</a><a href="notes.html">Notes</a><a href="marking.html">Marking Schemes</a></div><div class="footer-col"><b>STUDY LEVELS</b><a href="ol-resources.html">O/L Resources</a><a href="al-resources.html">A/L Resources</a></div><div class="footer-col"><b>CONTACT</b><a href="mailto:hello@papers.lk">hello@papers.lk</a><span>Sri Lanka</span></div></div><div class="footer-bottom"><span>© 2026 PAPERS.LK. All rights reserved.</span><span>BUILT FOR THE NEXT GENERATION.</span></div></footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/main.js"></script><script src="assets/js/public-resources.js?v=20261129-category-tabs-v3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/main.js"></script><script src="assets/js/public-resources.js"></script>
 </body>
 </html>
