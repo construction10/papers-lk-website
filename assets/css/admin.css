@@ -858,3 +858,84 @@ td:first-child { color: #253750 !important; }
   .quick-grid button,
   .side-link { transition: none !important; }
 }
+
+/* ==========================================================
+   PAPERS.LK ADMIN — BRAND-ALIGNED RESOURCE MANAGEMENT
+   Existing forms, fields, tables, views and actions are kept.
+   ========================================================== */
+:root {
+  --admin-brand-ink: #1b2b43;
+  --admin-brand-muted: #718096;
+  --admin-brand-gold: #d58b20;
+  --admin-brand-purple: #8062c1;
+  --admin-brand-teal: #238b75;
+  --admin-brand-blue: #4a74c1;
+}
+.admin-brand .brand-symbol { background: linear-gradient(140deg, #ffdc72, #ff9715) !important; color: #21162a !important; }
+.side-link.active { background: #fff4df !important; box-shadow: inset 3px 0 #d58b20 !important; color: #805516 !important; }
+.side-link:nth-of-type(2) i { color: var(--admin-brand-gold) !important; }
+.side-link:nth-of-type(3) i { color: var(--admin-brand-purple) !important; }
+.side-link:nth-of-type(4) i { color: var(--admin-brand-teal) !important; }
+.side-link:nth-of-type(5) i { color: var(--admin-brand-blue) !important; }
+.side-link:nth-of-type(6) i { color: var(--admin-brand-teal) !important; }
+.side-link:hover { background: #f7f9fc !important; }
+.welcome-row h1 em, .page-title h1 em { color: #d58b20 !important; }
+.overline { color: #9a702f !important; }
+.gold-button { background: linear-gradient(110deg, #f2ad3f, #ffd078) !important; border-color: #e5ad4b !important; color: #27354a !important; }
+.gold-button:focus-visible, .secondary-button:focus-visible, .row-action:focus-visible, .side-link:focus-visible { outline: 3px solid rgba(213,139,32,.28); outline-offset: 2px; }
+
+/* Resource type labels use the same restrained category colours as the student site. */
+.admin-type-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #fff3dc;
+  color: #976217;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: normal;
+}
+.admin-type-pill.type-past_paper { background: #fff3dc; color: #976217; }
+.admin-type-pill.type-model_paper { background: #edf3ff; color: #416bb7; }
+.admin-type-pill.type-short_note { background: #f2edff; color: #7658ba; }
+.admin-type-pill.type-marking_scheme { background: #e9f7f2; color: #18836d; }
+.admin-type-pill.type-other { background: #eef2f7; color: #52647d; }
+
+/* Make important admin fields easy to notice without hiding any existing option. */
+#resourceTitle {
+  min-height: 54px !important;
+  padding: 13px 15px !important;
+  border-color: #d7a14a !important;
+  background: #fffdf9 !important;
+  color: #1b2b43 !important;
+  font-size: 16px !important;
+  font-weight: 750 !important;
+}
+#resourceDescription { min-height: 92px; line-height: 1.55; }
+.upload-panel .panel-heading { padding-bottom: 12px; border-bottom: 1px solid #edf0f4; }
+.resource-admin-filter-panel,
+.subject-create-panel,
+.subject-list-panel { box-shadow: 0 4px 18px rgba(27,43,67,.035) !important; }
+.subject-level-tab[data-subject-level-tab="OL"].active { background: #fff4df !important; border-color: #e5b25b !important; color: #895b17 !important; }
+.subject-level-tab[data-subject-level-tab="AL"].active { background: #eaf7f2 !important; border-color: #8bc9b5 !important; color: #176d5d !important; }
+.subject-level-tab[data-subject-level-tab="AL"] b { background: #eaf7f2 !important; color: #176d5d !important; }
+.subject-level-tab[data-subject-level-tab="OL"] b { background: #fff1d8 !important; color: #895b17 !important; }
+.quick-grid button { border-color: #e5eaf1 !important; background: #fbfcfe !important; }
+.quick-grid button > span { color: #d58b20 !important; }
+.quick-grid button:nth-child(2) > span { color: var(--admin-brand-purple) !important; }
+.quick-grid button:nth-child(3) > span { color: var(--admin-brand-teal) !important; }
+.quick-grid button:nth-child(4) > span { color: var(--admin-brand-blue) !important; }
+
+@media (max-width: 700px) {
+  .content-wrap { padding-bottom: 42px; }
+  .admin-type-pill { font-size: 9px; }
+  #resourceTitle { min-height: 50px !important; font-size: 15px !important; }
+  .topbar { gap: 8px; }
+  .crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.admin-resource-title { display: block; font-weight: 750; }
+.admin-resource-description { display: block; max-width: 390px; margin: 4px 0 0 27px; color: #7a879a; font-size: 10px; line-height: 1.45; white-space: normal; }

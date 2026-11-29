@@ -6,7 +6,7 @@
 <title>Admin Studio | PAPERS.LK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css">
+<link rel="stylesheet" href="assets/css/admin.css?v=20261129-category-tabs-v3">
 </head>
 <body>
 <section class="admin-login-screen" id="adminLogin" aria-labelledby="loginTitle">
@@ -31,7 +31,7 @@
     <div class="side-label">WORKSPACE</div>
     <nav class="side-nav">
       <button class="side-link active" data-view="dashboard"><i>◫</i> Dashboard</button>
-      <button class="side-link" data-view="resources"><i>▤</i> Resources <b>3</b></button>
+      <button class="side-link" data-view="resources"><i>▤</i> Resources <b id="resourceNavCount">—</b></button>
       <button class="side-link" data-view="subjects"><i>▦</i> Subjects</button>
       <button class="side-link" data-view="announcements"><i>◉</i> Announcements</button>
       <button class="side-link" data-view="homepage"><i>⌂</i> Homepage</button>
@@ -48,7 +48,7 @@
     <header class="topbar"><button class="mobile-menu" id="mobileMenu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open admin menu">☰</button><div class="crumb">Workspace <span>/</span> <b id="crumbTitle">Dashboard</b></div><div class="top-actions"><span class="live-dot">● <small id="connectionLabel">Connecting…</small></span><div class="admin-user"><span class="user-avatar">A</span><span><b id="adminIdentity">Administrator</b><small>Authorized admin</small></span></div><button class="logout-button" id="logoutBtn" type="button">Log out</button></div></header>
     <div class="content-wrap">
       <section class="view active" id="view-dashboard">
-        <div class="welcome-row"><div><div class="overline">SATURDAY, 28 NOVEMBER 2026</div><h1>Good evening, <em>Admin.</em></h1><p>Here’s what’s happening across your learning platform.</p></div><button class="gold-button" data-open="resources">＋ Add new resource</button></div>
+        <div class="welcome-row"><div><div class="overline" id="dashboardDate">PAPERS.LK ADMIN WORKSPACE</div><h1>Good evening, <em>Admin.</em></h1><p>Here’s what’s happening across your learning platform.</p></div><button class="gold-button" data-open="resources">＋ Add new resource</button></div>
         <div class="stats-grid">
           <article class="stat-tile"><div class="tile-top"><span>Total resources</span><i>▤</i></div><strong id="totalResourcesStat">—</strong><small>Resources stored in Supabase</small><div class="spark spark-one">▁▃▂▅▄▆▅▇</div></article>
           <article class="stat-tile"><div class="tile-top"><span>Total downloads</span><i>⇩</i></div><strong>—</strong><small>Download tracking will be added in a later phase</small><div class="spark spark-two">▂▃▁▄▃▅▆▇</div></article>
@@ -71,7 +71,7 @@
             <label>Resource title<input id="resourceTitle" required maxlength="200" placeholder="e.g. 2024 O/L Mathematics Paper"></label>
             <div class="form-row">
               <label>Exam level<select id="resourceLevel" required><option value="OL">O/L</option><option value="AL">A/L</option></select></label>
-              <label>Resource type<select id="resourceType" required><option value="past_paper">Past Paper</option><option value="model_paper">Model Paper</option><option value="short_note">Short Notes</option><option value="marking_scheme">Marking Scheme</option><option value="other">Other</option></select></label>
+              <label>Resource type<select id="resourceType" required><option value="past_paper">Past Papers</option><option value="marking_scheme">Marking Schemes</option><option value="short_note">Short Notes</option><option value="model_paper">Model Papers</option><option value="other">Other</option></select></label>
               <label>Subject<select id="resourceSubject" required><option value="">Add a subject first</option></select></label>
             </div>
             <div class="form-row resource-extra-row">
@@ -90,7 +90,7 @@
             <label class="admin-filter-search">Search<input class="table-search" placeholder="Title, filename or keyword..." id="tableSearch" aria-label="Search resources"></label>
             <label>Level<select id="tableLevelFilter"><option value="all">All levels</option><option value="OL">O/L</option><option value="AL">A/L</option></select></label>
             <label>Subject<select id="tableSubjectFilter"><option value="all">All subjects</option></select></label>
-            <label>Resource type<select id="tableTypeFilter"><option value="all">All types</option><option value="past_paper">Past Papers</option><option value="model_paper">Model Papers</option><option value="short_note">Short Notes</option><option value="marking_scheme">Marking Schemes</option><option value="other">Other</option></select></label>
+            <label>Resource type<select id="tableTypeFilter"><option value="all">All types</option><option value="past_paper">Past Papers</option><option value="marking_scheme">Marking Schemes</option><option value="short_note">Short Notes</option><option value="model_paper">Model Papers</option><option value="other">Other</option></select></label>
             <label>Year<select id="tableYearFilter"><option value="all">All years</option></select></label>
             <label>Status<select id="tableStatusFilter"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select></label>
             <label>Sort by<select id="tableSortFilter"><option value="organized">Level / subject / year</option><option value="newest">Recently added</option><option value="oldest">Oldest added</option><option value="year-desc">Exam year: newest</option><option value="title-asc">Title: A–Z</option></select></label>
@@ -132,5 +132,5 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/supabase-config.js"></script>
-<script src="assets/js/admin.js"></script>
+<script src="assets/js/admin.js?v=20261129-category-tabs-v3"></script>
 </body></html>
