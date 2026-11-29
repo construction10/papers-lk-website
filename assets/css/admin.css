@@ -470,3 +470,86 @@ select {
   .content-wrap { min-width:0; }
   .panel, .page-title, .welcome-row { min-width:0; }
 }
+
+
+/* PAPERS.LK Admin — clearer Subject Manager controls */
+.subject-level-tabs { gap: 12px; margin-bottom: 18px; }
+.subject-level-tab {
+  min-height: 56px;
+  min-width: 205px;
+  padding: 12px 17px;
+  border-color: #ffffff24;
+  border-radius: 12px;
+  background: rgba(255,255,255,.055);
+  color: #f1edf8;
+  font-size: 13px;
+}
+.subject-level-tab b { min-width: 30px; min-height: 30px; font-size: 12px; }
+.subject-level-tab.active {
+  border-color: #ffcf78;
+  background: linear-gradient(110deg,rgba(255,184,59,.24),rgba(255,255,255,.08));
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(255,184,59,.12), inset 0 0 0 1px rgba(255,207,120,.12);
+}
+.subject-create-panel { max-width: 940px; padding: 22px; }
+.subject-create-panel .panel-heading h2,
+.subject-list-panel .panel-heading h2 { font-size: 18px; }
+.subject-create-panel .panel-heading p,
+.subject-list-panel .panel-heading p { color: #bcb6ca; font-size: 12px; line-height: 1.6; }
+.subject-create-form { gap: 14px; }
+.subject-create-form label { color: #d3cddd; font-size: 12px; font-weight: 750; }
+.subject-create-form input,
+.subject-create-form select { min-height: 49px; padding: 12px 13px; font-size: 14px; border-color: #ffffff25; background: #111326; }
+.subject-create-form .gold-button { min-height: 49px; padding: 12px 20px; font-size: 13px; }
+.subject-list-panel th { font-size: 10px; }
+.subject-list-panel td { font-size: 12px; }
+.subject-row-actions .row-action { min-height: 38px; padding: 8px 12px; font-size: 11px; }
+@media (max-width: 700px) {
+  .subject-level-tab { min-height: 52px; padding: 10px 12px; font-size: 12px; }
+  .subject-create-panel { padding: 16px; }
+  .subject-create-form label { font-size: 12px; }
+  .subject-create-form input,
+  .subject-create-form select { min-height: 48px; font-size: 14px; }
+  .subject-create-form .gold-button { min-height: 48px; width: 100%; }
+}
+
+/* PAPERS.LK Admin — clearer Subject Manager controls */
+.subject-level-tabs { gap: 12px; margin-bottom: 18px; }
+.subject-level-tab {
+  min-height: 56px;
+  min-width: 205px;
+  padding: 12px 17px;
+  border-color: #ffffff24;
+  border-radius: 12px;
+  background: rgba(255,255,255,.055);
+  color: #f1edf8;
+  font-size: 13px;
+}
+.subject-level-tab b { min-width: 30px; min-height: 30px; font-size: 12px; }
+.subject-level-tab.active {
+  border-color: #ffcf78;
+  background: linear-gradient(110deg,rgba(255,184,59,.24),rgba(255,255,255,.08));
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(255,184,59,.12), inset 0 0 0 1px rgba(255,207,120,.12);
+}
+.subject-create-panel { max-width: 940px; padding: 22px; }
+.subject-create-panel .panel-heading h2,
+.subject-list-panel .panel-heading h2 { font-size: 18px; }
+.subject-create-panel .panel-heading p,
+.subject-list-panel .panel-heading p { color: #bcb6ca; font-size: 12px; line-height: 1.6; }
+.subject-create-form { gap: 14px; }
+.subject-create-form label { color: #d3cddd; font-size: 12px; font-weight: 750; }
+.subject-create-form input,
+.subject-create-form select { min-height: 49px; padding: 12px 13px; font-size: 14px; border-color: #ffffff25; background: #111326; }
+.subject-create-form .gold-button { min-height: 49px; padding: 12px 20px; font-size: 13px; }
+.subject-list-panel th { font-size: 10px; }
+.subject-list-panel td { font-size: 12px; }
+.subject-row-actions .row-action { min-height: 38px; padding: 8px 12px; font-size: 11px; }
+@media (max-width: 700px) {
+  .subject-level-tab { min-height: 52px; padding: 10px 12px; font-size: 12px; }
+  .subject-create-panel { padding: 16px; }
+  .subject-create-form label { font-size: 12px; }
+  .subject-create-form input,
+  .subject-create-form select { min-height: 48px; font-size: 14px; }
+  .subject-create-form .gold-button { min-height: 48px; width: 100%; }
+}
