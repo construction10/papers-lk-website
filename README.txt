@@ -1,53 +1,21 @@
-PAPERS.LK — SUBJECT-FIRST RESOURCE FLOW + RESPONSIVE NAVIGATION UPDATE
+PAPERS.LK — MOBILE VISUAL HIERARCHY PATCH
 
-This project update keeps the existing PAPERS.LK visual identity, colour palette,
-Supabase configuration, Admin authentication, PDF storage integration and
-published-resource download flow.
+What is included:
+- assets/css/style.css: full shared stylesheet with additional final mobile-only rules. Existing desktop styling is preserved.
+- ol-resources.html and al-resources.html: remove the redundant “Find the right study material” mid-page heading row on both level pages.
 
-WHAT CHANGED
+Mobile improvements (up to 680px):
+- Larger O/L and A/L grade choice cards with clearer hierarchy.
+- Full-width white subject cards with larger text and comfortable touch targets.
+- Larger search box, select controls, resource type buttons and clear button.
+- Larger resource titles and metadata for easier reading.
+- Responsive spacing and one-column cards on phones.
+- No change to desktop layout (rules are scoped to mobile media queries).
 
-1. Consistent mobile navigation
-   - The public menu toggle now opens and closes consistently on every public page.
-   - The menu closes after a link is selected, when clicking outside, on Escape,
-     and when resizing back to desktop width.
-   - The mobile menu has its own vertical scrolling area for smaller screens.
-   - Admin sidebar menu also closes reliably on mobile.
+No JavaScript, Supabase config, Admin logic, Database, SQL, or PDF storage behavior is changed.
 
-2. Subject-first public resource browsing
-   - O/L Resources page starts with active O/L subjects only.
-   - A/L Resources page starts with active A/L subjects only.
-   - Homepage, Papers, Notes and Marking pages first ask the visitor to choose
-     O/L or A/L, then a subject.
-   - After a subject is chosen, the visitor sees that subject's published
-     resources, with search, year, resource-type and sorting filters.
-   - Papers, Notes and Marking pages remain restricted to their matching types.
-   - Contact and About pages do not receive the subject browser.
-
-3. Admin Subject Manager
-   - A separate Subjects panel has O/L Subjects and A/L Subjects tabs.
-   - Admin can create subjects for either level, rename a subject, and hide or
-     reactivate a subject.
-   - The active-level list displays the resource count for each subject.
-   - Upload forms continue to select only active subjects for the chosen level.
-
-DATABASE / SECURITY
-
-- No new SQL migration is required for this update.
-- Existing subjects and resources tables are used.
-- No Student login or registration is added.
-- Existing Supabase URL and publishable key configuration is preserved.
-- Do not put a Supabase secret/service-role key in the frontend.
-
-GITHUB UPDATE (PATCH ZIP)
-
-1. Extract the patch ZIP.
-2. Keep the included relative paths (admin.html, index.html, assets/..., etc.).
-3. In the existing papers-lk-website repository, use Add file > Upload files.
-4. Upload the extracted files/folders from the patch at the repository root.
-5. Confirm that paths are not nested (for example, assets/css/style.css,
-   NOT assets/assets/css/style.css and NOT PAPERS_LK_Frontend/assets/css/style.css).
-6. Commit the update and wait for GitHub Pages to deploy.
-7. On phone and desktop, hard-refresh the site before testing.
-
-The patch contains only the changed page, stylesheet and JavaScript files.
-The complete ZIP contains the full PAPERS_LK_Frontend project structure.
+GitHub upload: upload the contents of this patch at repository root, preserving paths:
+  assets/css/style.css
+  ol-resources.html
+  al-resources.html
+Do not create assets/assets/ or a nested project folder. Commit after confirming the paths.
