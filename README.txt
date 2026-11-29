@@ -31,3 +31,14 @@ SECURITY
 NOTES
 - Download analytics, announcements, contact inbox, homepage editing and several other Admin Studio panels remain later development phases. They are not represented as working features yet.
 - Use a current browser and an HTTPS host for authentication and Storage testing.
+
+RESOURCE LIBRARY UPDATE
+- Student resource pages now load from the Supabase `resources` table.
+- Home page resources are separated into O/L and A/L groups, then into Past Papers, Model Papers, Short Notes, Marking Schemes and Other Resources.
+- O/L and A/L pages query only their own level and only active subjects used by published resources.
+- Papers, Notes and Marking pages now show only their corresponding published resource types.
+- Public filters include search, subject, year, level (on combined pages), type and sorting.
+- The Admin Resource Library includes search, level, subject, type, year, publication-status filters and organized sorting.
+- Draft resources remain hidden from public pages. Students do not need an account.
+
+To update an already deployed copy, replace the matching website files with the files from this update and commit the changes to the GitHub Pages branch. Then hard-refresh the website (Ctrl+Shift+R).

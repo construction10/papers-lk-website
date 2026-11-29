@@ -81,10 +81,30 @@
 
     <section class="section resources-section" id="resources">
       <div class="section-heading reveal"><div><span class="section-kicker" data-i18n="resourceLibrary">THE RESOURCE LIBRARY</span><h2 data-i18n="libraryTitle">Everything to help you <em>get ahead.</em></h2></div><a class="view-all" href="#resources" data-i18n="viewAll">View all resources <b>↗</b></a></div>
-      <div class="resource-tools reveal"><div class="search-box"><span>⌕</span><input id="resourceSearch" type="search" placeholder="Search papers, notes, subjects..." data-i18n-placeholder="searchPlaceholder"><kbd>⌘ K</kbd></div><div class="filter-list" id="filters"><button class="filter active" data-filter="all" data-i18n="all">All</button><button class="filter" data-filter="papers" data-i18n="papers">Papers</button><button class="filter" data-filter="notes" data-i18n="notes">Notes</button><button class="filter" data-filter="marking" data-i18n="markingShort">Marking</button></div></div>
-      <div class="resource-grid" id="resourceGrid" data-level="ALL" data-live="supabase">
-        <div class="public-empty"><span>◌</span><h3>Loading resources…</h3><p>Connecting to the PAPERS.LK resource library.</p></div>
+      <div class="resource-filter-panel reveal">
+        <div class="resource-filter-top">
+          <label class="search-box"><span>⌕</span><input id="resourceSearch" type="search" placeholder="Search title, subject, year or keyword..." aria-label="Search resources"><kbd>Ctrl K</kbd></label>
+          <div class="resource-select-filters">
+            <label class="resource-filter-field"><span>Subject</span><select id="subjectFilter"><option value="all">All subjects</option></select></label>
+            <label class="resource-filter-field"><span>Year</span><select id="yearFilter"><option value="all">All years</option></select></label>
+            <label class="resource-filter-field" id="levelFilterWrap"><span>Level</span><select id="levelFilter"><option value="all">O/L & A/L</option><option value="OL">O/L</option><option value="AL">A/L</option></select></label>
+            <label class="resource-filter-field"><span>Sort by</span><select id="sortFilter"><option value="year-desc">Exam year: newest</option><option value="newest">Recently added</option><option value="oldest">Oldest added</option><option value="year-asc">Exam year: oldest</option><option value="title-asc">Title: A–Z</option></select></label>
+          </div>
+        </div>
+        <div class="resource-filter-bottom">
+          <div class="filter-list" id="filters" aria-label="Filter by resource type">
+            <button class="filter active" type="button" data-filter="all">All resources</button>
+            <button class="filter" type="button" data-filter="past_paper">Past Papers</button>
+            <button class="filter" type="button" data-filter="model_paper">Model Papers</button>
+            <button class="filter" type="button" data-filter="short_note">Short Notes</button>
+            <button class="filter" type="button" data-filter="marking_scheme">Marking Schemes</button>
+            <button class="filter" type="button" data-filter="other">Other</button>
+          </div>
+          <button class="clear-filters-button" id="clearResourceFilters" type="button">Clear filters</button>
+        </div>
+        <p class="resource-result-count" id="resourceResultCount" aria-live="polite">Loading published resources…</p>
       </div>
+      <div class="resource-groups" id="resourceGrid" data-level="ALL" data-live="supabase"><div class="public-empty"><span>◌</span><h3>Loading resources…</h3><p>Connecting to the PAPERS.LK resource library.</p></div></div>
       <p class="demo-note">Resources published by the PAPERS.LK admin appear here automatically.</p>
     </section>
 

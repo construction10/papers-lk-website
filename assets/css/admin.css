@@ -38,3 +38,17 @@
 .row-action.success{color:#72e0bd;border-color:#5bd8b033}
 .connection-error{color:#ffaaa3!important}
 @media(max-width:700px){.admin-login-card{padding:25px 20px}.subject-create-form{grid-template-columns:1fr}.resource-extra-row{grid-template-columns:1fr}.logout-button{padding:8px}.admin-user{display:none!important}}
+
+/* Resource library organization and admin filters */
+.resource-admin-filter-panel{margin-bottom:15px;padding:16px}
+.resource-admin-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.resource-admin-filter-heading h2{margin:0 0 5px;font-size:13px}
+.resource-admin-filter-heading p{margin:0;color:#89849a;font-size:9px;line-height:1.5}
+.resource-admin-filters{display:grid;grid-template-columns:minmax(190px,1.5fr) repeat(3,minmax(115px,1fr));gap:10px}
+.resource-admin-filters label{display:flex;flex-direction:column;gap:6px;color:#a9a3b8;font-size:9px;font-weight:700}
+.resource-admin-filters input,.resource-admin-filters select{width:100%;min-width:0;min-height:38px;border:1px solid #ffffff14;background:#0e0d1c;border-radius:8px;padding:9px 10px;color:#eeeaf7;outline:0;font:inherit;font-size:10px}
+.resource-admin-filters input:focus,.resource-admin-filters select:focus{border-color:#d99d47}
+.resource-admin-filters select option{background:#171428}
+.resource-admin-summary{margin:12px 0 0;color:#847e94;font-size:9px}
+@media(max-width:1000px){.resource-admin-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.resource-admin-filters .admin-filter-search{grid-column:span 3}}
+@media(max-width:700px){.resource-admin-filter-heading{align-items:flex-start;flex-direction:column}.resource-admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-admin-filters .admin-filter-search{grid-column:1/-1}}

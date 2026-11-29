@@ -88,7 +88,11 @@
     }
 
     showApp(userData.user);
-    await Promise.all([loadSubjects(), loadResources(), loadDashboardStats()]);
+    // Load subjects before resources so the resource table always has the
+    // correct O/L and A/L subject names when it first renders.
+    await loadSubjects();
+    await loadResources();
+    await loadDashboardStats();
     return true;
   }
 
@@ -138,7 +142,11 @@
     $("#closeUpload")?.addEventListener("click", () => $("#uploadPanel")?.classList.remove("open"));
     $("#cancelResourceEdit")?.addEventListener("click", resetResourceForm);
     $("#resourceLevel")?.addEventListener("change", updateSubjectOptions);
-    $("#tableSearch")?.addEventListener("input", renderResourceTable);
+    ["#tableSearch", "#tableLevelFilter", "#tableSubjectFilter", "#tableTypeFilter", "#tableYearFilter", "#tableStatusFilter", "#tableSortFilter"].forEach(selector => {
+      const control = $(selector);
+      control?.addEventListener(control.tagName === "INPUT" ? "input" : "change", renderResourceTable);
+    });
+    $("#clearTableFilters")?.addEventListener("click", clearResourceTableFilters);
     $("#resourceForm")?.addEventListener("submit", saveResource);
     $("#subjectForm")?.addEventListener("submit", saveSubject);
     $("#resourceTableBody")?.addEventListener("click", handleResourceAction);
@@ -158,9 +166,15 @@
       return;
     }
 
-    subjects = data || [];
+    subjects = (data || []).sort((a, b) => {
+      const levelOrder = (a.level === "OL" ? 0 : 1) - (b.level === "OL" ? 0 : 1);
+      return levelOrder || (Number(a.display_order) || 0) - (Number(b.display_order) || 0) || a.name.localeCompare(b.name);
+    });
     updateSubjectOptions();
+    syncResourceTableFilters();
     renderSubjectTable();
+    renderResourceTable();
+    renderDashboardRecentResources();
   }
 
   function updateSubjectOptions() {
@@ -392,7 +406,36 @@
       return;
     }
     resources = data || [];
+    syncResourceTableFilters();
     renderResourceTable();
+    renderDashboardRecentResources();
+  }
+
+  function renderDashboardRecentResources() {
+    const tbody = $("#dashboardRecentResourcesBody");
+    if (!tbody) return;
+    const subjectMap = new Map(subjects.map(subject => [subject.id, subject.name]));
+    const recent = [...resources]
+      .sort((a, b) => (Date.parse(b.created_at || "") || 0) - (Date.parse(a.created_at || "") || 0))
+      .slice(0, 5);
+
+    if (!recent.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="admin-empty">No resources have been uploaded yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = recent.map(resource => {
+      const added = resource.created_at ? new Date(resource.created_at).toLocaleDateString() : "—";
+      const typeClass = resource.resource_type === "short_note" ? "purple-file" : resource.resource_type === "marking_scheme" ? "green-file" : "";
+      return `<tr>
+        <td><span class="file-mini ${typeClass}">PDF</span>${escapeHtml(resource.title)}</td>
+        <td>${resource.level === "OL" ? "O/L" : "A/L"}</td>
+        <td>${escapeHtml(subjectMap.get(resource.subject_id) || "Unknown")}</td>
+        <td>${escapeHtml(resourceTypeLabel(resource.resource_type))}</td>
+        <td><span class="status ${resource.is_published ? "published" : "draft"}">${resource.is_published ? "Published" : "Draft"}</span></td>
+        <td>${escapeHtml(added)}</td>
+      </tr>`;
+    }).join("");
   }
 
   function resourceTypeLabel(type) {
@@ -405,18 +448,83 @@
     })[type] || type;
   }
 
+  function syncResourceTableFilters() {
+    const subjectSelect = $("#tableSubjectFilter");
+    const yearSelect = $("#tableYearFilter");
+    if (subjectSelect) {
+      const previous = subjectSelect.value || "all";
+      const orderedSubjects = [...subjects].sort((a, b) => {
+        const levelOrder = (a.level === "OL" ? 0 : 1) - (b.level === "OL" ? 0 : 1);
+        return levelOrder || a.name.localeCompare(b.name);
+      });
+      subjectSelect.innerHTML = `<option value="all">All subjects</option>${orderedSubjects.map(subject =>
+        `<option value="${escapeHtml(subject.id)}">${subject.level === "OL" ? "O/L" : "A/L"} · ${escapeHtml(subject.name)}</option>`
+      ).join("")}`;
+      if ([...subjectSelect.options].some(option => option.value === previous)) subjectSelect.value = previous;
+    }
+    if (yearSelect) {
+      const previous = yearSelect.value || "all";
+      const years = [...new Set(resources.map(resource => resource.exam_year).filter(Boolean).map(String))]
+        .sort((a, b) => Number(b) - Number(a));
+      yearSelect.innerHTML = `<option value="all">All years</option>${years.map(year => `<option value="${escapeHtml(year)}">${escapeHtml(year)}</option>`).join("")}`;
+      if ([...yearSelect.options].some(option => option.value === previous)) yearSelect.value = previous;
+    }
+  }
+
+  function clearResourceTableFilters() {
+    ["#tableSearch", "#tableLevelFilter", "#tableSubjectFilter", "#tableTypeFilter", "#tableYearFilter", "#tableStatusFilter"].forEach(selector => {
+      const control = $(selector);
+      if (control) control.value = selector === "#tableSearch" ? "" : "all";
+    });
+    const sort = $("#tableSortFilter");
+    if (sort) sort.value = "organized";
+    renderResourceTable();
+  }
+
   function renderResourceTable() {
     const tbody = $("#resourceTableBody");
     if (!tbody) return;
     const term = $("#tableSearch")?.value.trim().toLowerCase() || "";
+    const level = $("#tableLevelFilter")?.value || "all";
+    const subjectId = $("#tableSubjectFilter")?.value || "all";
+    const type = $("#tableTypeFilter")?.value || "all";
+    const year = $("#tableYearFilter")?.value || "all";
+    const status = $("#tableStatusFilter")?.value || "all";
+    const sort = $("#tableSortFilter")?.value || "organized";
     const subjectMap = new Map(subjects.map(subject => [subject.id, subject.name]));
+
     const visible = resources.filter(resource => {
-      const text = `${resource.title} ${resource.level} ${subjectMap.get(resource.subject_id) || ""} ${resourceTypeLabel(resource.resource_type)} ${resource.exam_year || ""}`.toLowerCase();
-      return text.includes(term);
+      const subject = subjects.find(item => item.id === resource.subject_id);
+      const text = `${resource.title} ${resource.description || ""} ${resource.original_file_name || ""} ${resource.level} ${subjectMap.get(resource.subject_id) || ""} ${resourceTypeLabel(resource.resource_type)} ${resource.exam_year || ""}`.toLowerCase();
+      return (!term || text.includes(term))
+        && (level === "all" || resource.level === level)
+        && (subjectId === "all" || resource.subject_id === subjectId)
+        && (type === "all" || resource.resource_type === type)
+        && (year === "all" || String(resource.exam_year || "") === year)
+        && (status === "all" || (status === "published" ? resource.is_published : !resource.is_published));
     });
 
+    const dateValue = resource => Date.parse(resource.created_at || "") || 0;
+    visible.sort((a, b) => {
+      if (sort === "newest") return dateValue(b) - dateValue(a);
+      if (sort === "oldest") return dateValue(a) - dateValue(b);
+      if (sort === "year-desc") return (Number(b.exam_year) || 0) - (Number(a.exam_year) || 0) || dateValue(b) - dateValue(a);
+      if (sort === "title-asc") return String(a.title || "").localeCompare(String(b.title || ""), undefined, { sensitivity: "base" });
+      // Default: keep levels and subjects together, then newest exam year first.
+      const levelOrder = (a.level === "OL" ? 0 : 1) - (b.level === "OL" ? 0 : 1);
+      if (levelOrder) return levelOrder;
+      const subjectCompare = (subjectMap.get(a.subject_id) || "").localeCompare(subjectMap.get(b.subject_id) || "");
+      if (subjectCompare) return subjectCompare;
+      const typeOrder = { past_paper: 0, model_paper: 1, short_note: 2, marking_scheme: 3, other: 4 };
+      const typeCompare = (typeOrder[a.resource_type] ?? 99) - (typeOrder[b.resource_type] ?? 99);
+      return typeCompare || (Number(b.exam_year) || 0) - (Number(a.exam_year) || 0) || String(a.title).localeCompare(String(b.title));
+    });
+
+    const summary = $("#resourceTableSummary");
+    if (summary) summary.textContent = `Showing ${visible.length} of ${resources.length} resources · O/L and A/L subjects remain separated`;
+
     if (!visible.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="admin-empty">No resources found. Upload your first PDF to get started.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="admin-empty">No resources match these filters. Clear filters or upload a new PDF.</td></tr>';
       return;
     }
 
