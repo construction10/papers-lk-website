@@ -1,18 +1,43 @@
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  $("#year").textContent = new Date().getFullYear();
+  const yearElement = $("#year");
+  if (yearElement) yearElement.textContent = new Date().getFullYear();
 
   const menuToggle = $("#menuToggle");
   const mainNav = $("#mainNav");
-  menuToggle.addEventListener("click", () => {
-    const open = mainNav.classList.toggle("open");
+  const siteHeader = $(".site-header");
+
+  function setMobileMenu(open) {
+    if (!menuToggle || !mainNav) return;
+    mainNav.classList.toggle("open", open);
     menuToggle.setAttribute("aria-expanded", String(open));
-  });
-  $$("#mainNav a").forEach(link => link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+
+  if (menuToggle && mainNav) {
+    menuToggle.setAttribute("aria-controls", "mainNav");
     menuToggle.setAttribute("aria-expanded", "false");
-  }));
+    menuToggle.addEventListener("click", () => setMobileMenu(!mainNav.classList.contains("open")));
+
+    // Close the dropdown after navigation, without preventing native anchor behaviour.
+    $$("#mainNav a").forEach(link => link.addEventListener("click", () => setMobileMenu(false)));
+
+    document.addEventListener("click", event => {
+      if (mainNav.classList.contains("open") && siteHeader && !siteHeader.contains(event.target)) {
+        setMobileMenu(false);
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && mainNav.classList.contains("open")) {
+        setMobileMenu(false);
+        menuToggle.focus();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 680) setMobileMenu(false);
+    }, { passive: true });
+  }
 
   // Animate each visible grapheme, including Sinhala/Tamil combined characters.
   function decorateNavigationLetters() {
@@ -24,7 +49,6 @@
     $$("a", mainNav).forEach(link => {
       const label = link.textContent || "";
       if (link.dataset.motionLabel === label) return;
-
       const pieces = segmenter
         ? Array.from(segmenter.segment(label), item => item.segment)
         : Array.from(label);
@@ -37,7 +61,6 @@
         letter.textContent = piece;
         fragment.appendChild(letter);
       });
-
       link.replaceChildren(fragment);
       link.setAttribute("aria-label", label.trim());
       link.dataset.motionLabel = label;
@@ -46,8 +69,7 @@
 
   decorateNavigationLetters();
 
-  // Reliable animated navigation fallback for regular same-site page links.
-  // Hash-only links stay native so in-page scrolling remains instant/smooth.
+  // Same-site page transitions. Hash links remain native for predictable scrolling.
   const reduceMotion = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
     : false;
@@ -58,9 +80,7 @@
         sessionStorage.removeItem("papers-nav-enter");
         document.body.classList.add("page-transition-enter");
         document.body.addEventListener("animationend", event => {
-          if (event.animationName === "papers-page-enter") {
-            document.body.classList.remove("page-transition-enter");
-          }
+          if (event.animationName === "papers-page-enter") document.body.classList.remove("page-transition-enter");
         }, { once: true });
       }
     } catch (_) {}
@@ -82,13 +102,11 @@
       if (currentPath === nextPath) return;
 
       event.preventDefault();
+      setMobileMenu(false);
       link.classList.add("nav-is-activating");
       document.body.classList.add("page-transition-leave");
       try { sessionStorage.setItem("papers-nav-enter", "1"); } catch (_) {}
-
-      window.setTimeout(() => {
-        window.location.assign(destination.href);
-      }, 230);
+      window.setTimeout(() => window.location.assign(destination.href), 230);
     });
   }
 
@@ -147,10 +165,10 @@
       if (dict[key]) el.placeholder = dict[key];
     });
     decorateNavigationLetters();
-    languageSelect.value = lang;
+    if (languageSelect) languageSelect.value = lang;
     try { localStorage.setItem("papers-language", lang); } catch (_) {}
   }
-  languageSelect.addEventListener("change", e => setLanguage(e.target.value));
+  languageSelect?.addEventListener("change", e => setLanguage(e.target.value));
   try { setLanguage(localStorage.getItem("papers-language") || "en"); } catch (_) { setLanguage("en"); }
 
   // Static preview pages use this filter. Supabase-powered resource grids

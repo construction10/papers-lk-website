@@ -21,6 +21,7 @@
   let resources = [];
   let editingResource = null;
   let activeUser = null;
+  let activeSubjectLevel = "OL";
 
   function setText(element, message, isError = false) {
     if (!element) return;
@@ -125,14 +126,31 @@
       const crumb = $("#crumbTitle");
       if (crumb) crumb.textContent = titles[name] || "Dashboard";
       $("#sidebar")?.classList.remove("open");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "auto" : "smooth" });
       if (name === "resources") loadResources();
       if (name === "subjects") loadSubjects();
     }
 
     $$(".side-link").forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
     $$ ("[data-open]").forEach(button => button.addEventListener("click", () => openView(button.dataset.open)));
-    $("#mobileMenu")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("open"));
+    const mobileMenu = $("#mobileMenu");
+    const sidebar = $("#sidebar");
+    const setSidebarOpen = open => {
+      sidebar?.classList.toggle("open", open);
+      mobileMenu?.setAttribute("aria-expanded", String(open));
+      mobileMenu?.setAttribute("aria-label", open ? "Close admin menu" : "Open admin menu");
+    };
+    mobileMenu?.addEventListener("click", () => setSidebarOpen(!sidebar?.classList.contains("open")));
+    $$(".side-link").forEach(button => button.addEventListener("click", () => setSidebarOpen(false)));
+    document.addEventListener("click", event => {
+      if (sidebar?.classList.contains("open") && !sidebar.contains(event.target) && !mobileMenu?.contains(event.target)) setSidebarOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 700) setSidebarOpen(false);
+    }, { passive: true });
     $("#logoutBtn")?.addEventListener("click", signOut);
     $("#showUpload")?.addEventListener("click", () => {
       resetResourceForm();
@@ -149,6 +167,19 @@
     $("#clearTableFilters")?.addEventListener("click", clearResourceTableFilters);
     $("#resourceForm")?.addEventListener("submit", saveResource);
     $("#subjectForm")?.addEventListener("submit", saveSubject);
+    $("#subjectLevel")?.addEventListener("change", event => {
+      activeSubjectLevel = event.target.value;
+      renderSubjectLevelTabs();
+      renderSubjectTable();
+    });
+    $$("[data-subject-level-tab]").forEach(button => button.addEventListener("click", () => {
+      activeSubjectLevel = button.dataset.subjectLevelTab;
+      const levelSelect = $("#subjectLevel");
+      if (levelSelect) levelSelect.value = activeSubjectLevel;
+      renderSubjectLevelTabs();
+      renderSubjectTable();
+      setText(subjectFeedback, "");
+    }));
     $("#resourceTableBody")?.addEventListener("click", handleResourceAction);
     $("#subjectTableBody")?.addEventListener("click", handleSubjectAction);
   }
@@ -172,6 +203,7 @@
     });
     updateSubjectOptions();
     syncResourceTableFilters();
+    renderSubjectLevelTabs();
     renderSubjectTable();
     renderResourceTable();
     renderDashboardRecentResources();
@@ -192,21 +224,48 @@
     if (editingResource && editingResource.level === level) select.value = editingResource.subject_id;
   }
 
+  function renderSubjectLevelTabs() {
+    const olCount = subjects.filter(subject => subject.level === "OL").length;
+    const alCount = subjects.filter(subject => subject.level === "AL").length;
+    const olLabel = $("#subjectCountOL");
+    const alLabel = $("#subjectCountAL");
+    if (olLabel) olLabel.textContent = String(olCount);
+    if (alLabel) alLabel.textContent = String(alCount);
+    $$("[data-subject-level-tab]").forEach(button => {
+      const active = button.dataset.subjectLevelTab === activeSubjectLevel;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const listLabel = $("#subjectListHeading");
+    if (listLabel) listLabel.textContent = activeSubjectLevel === "OL" ? "O/L subject list" : "A/L subject list";
+    const listHint = $("#subjectListHint");
+    if (listHint) listHint.textContent = activeSubjectLevel === "OL"
+      ? "Only O/L subjects are shown on the O/L resource page."
+      : "Only A/L subjects are shown on the A/L resource page.";
+  }
+
   function renderSubjectTable() {
     const tbody = $("#subjectTableBody");
     if (!tbody) return;
-    if (!subjects.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="admin-empty">No subjects yet. Add your first O/L or A/L subject above.</td></tr>';
+    const visibleSubjects = subjects.filter(subject => subject.level === activeSubjectLevel);
+    if (!visibleSubjects.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="admin-empty">No ${activeSubjectLevel === "OL" ? "O/L" : "A/L"} subjects yet. Add the first subject above.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = subjects.map(subject => `
-      <tr>
-        <td>${escapeHtml(subject.name)}</td>
-        <td>${subject.level === "OL" ? "O/L" : "A/L"}</td>
-        <td><span class="status ${subject.is_active ? "published" : "draft"}">${subject.is_active ? "Active" : "Hidden"}</span></td>
-        <td><button class="row-action ${subject.is_active ? "danger" : "success"}" data-subject-action="toggle" data-id="${escapeHtml(subject.id)}">${subject.is_active ? "Hide" : "Activate"}</button></td>
-      </tr>`).join("");
+    tbody.innerHTML = visibleSubjects.map(subject => {
+      const resourceCount = resources.filter(resource => resource.subject_id === subject.id).length;
+      return `
+        <tr>
+          <td>${escapeHtml(subject.name)}</td>
+          <td>${resourceCount}</td>
+          <td><span class="status ${subject.is_active ? "published" : "draft"}">${subject.is_active ? "Active" : "Hidden"}</span></td>
+          <td><div class="subject-row-actions">
+            <button class="row-action" data-subject-action="rename" data-id="${escapeHtml(subject.id)}" type="button">Rename</button>
+            <button class="row-action ${subject.is_active ? "danger" : "success"}" data-subject-action="toggle" data-id="${escapeHtml(subject.id)}" type="button">${subject.is_active ? "Hide" : "Activate"}</button>
+          </div></td>
+        </tr>`;
+    }).join("");
   }
 
   async function saveSubject(event) {
@@ -214,6 +273,8 @@
     const level = $("#subjectLevel").value;
     const name = $("#subjectName").value.trim();
     if (!name) return;
+    activeSubjectLevel = level;
+    renderSubjectLevelTabs();
 
     const button = subjectForm.querySelector('button[type="submit"]');
     button.disabled = true;
@@ -229,6 +290,7 @@
     }
 
     subjectForm.reset();
+    $("#subjectLevel").value = activeSubjectLevel;
     setText(subjectFeedback, "Subject added successfully.");
     await loadSubjects();
   }
@@ -238,13 +300,31 @@
     if (!button) return;
     const subject = subjects.find(item => item.id === button.dataset.id);
     if (!subject) return;
-    const nextActive = !subject.is_active;
-    const { error } = await db.from("subjects").update({ is_active: nextActive }).eq("id", subject.id);
-    if (error) {
-      alert(`Could not update subject: ${error.message}`);
+
+    if (button.dataset.subjectAction === "rename") {
+      const nextName = window.prompt("Enter the new subject name:", subject.name)?.trim();
+      if (!nextName || nextName === subject.name) return;
+      const { error } = await db.from("subjects")
+        .update({ name: nextName, slug: slugify(nextName) })
+        .eq("id", subject.id);
+      if (error) {
+        alert(error.code === "23505" ? "A subject with this name already exists for this level." : `Could not rename subject: ${error.message}`);
+        return;
+      }
+      setText(subjectFeedback, "Subject renamed successfully.");
+      await loadSubjects();
       return;
     }
-    await loadSubjects();
+
+    if (button.dataset.subjectAction === "toggle") {
+      const nextActive = !subject.is_active;
+      const { error } = await db.from("subjects").update({ is_active: nextActive }).eq("id", subject.id);
+      if (error) {
+        alert(`Could not update subject: ${error.message}`);
+        return;
+      }
+      await loadSubjects();
+    }
   }
 
   async function saveResource(event) {
@@ -389,7 +469,7 @@
     $("#cancelResourceEdit").hidden = false;
     $("#uploadPanel").classList.add("open");
     setText(uploadFeedback, "Choose a new PDF only if you want to replace the current file.");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "auto" : "smooth" });
   }
 
   async function loadResources() {
@@ -408,6 +488,7 @@
     resources = data || [];
     syncResourceTableFilters();
     renderResourceTable();
+    renderSubjectTable();
     renderDashboardRecentResources();
   }
 

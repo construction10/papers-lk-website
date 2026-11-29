@@ -45,7 +45,7 @@
   </aside>
 
   <main class="main-area">
-    <header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Workspace <span>/</span> <b id="crumbTitle">Dashboard</b></div><div class="top-actions"><span class="live-dot">● <small id="connectionLabel">Connecting…</small></span><div class="admin-user"><span class="user-avatar">A</span><span><b id="adminIdentity">Administrator</b><small>Authorized admin</small></span></div><button class="logout-button" id="logoutBtn" type="button">Log out</button></div></header>
+    <header class="topbar"><button class="mobile-menu" id="mobileMenu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open admin menu">☰</button><div class="crumb">Workspace <span>/</span> <b id="crumbTitle">Dashboard</b></div><div class="top-actions"><span class="live-dot">● <small id="connectionLabel">Connecting…</small></span><div class="admin-user"><span class="user-avatar">A</span><span><b id="adminIdentity">Administrator</b><small>Authorized admin</small></span></div><button class="logout-button" id="logoutBtn" type="button">Log out</button></div></header>
     <div class="content-wrap">
       <section class="view active" id="view-dashboard">
         <div class="welcome-row"><div><div class="overline">SATURDAY, 28 NOVEMBER 2026</div><h1>Good evening, <em>Admin.</em></h1><p>Here’s what’s happening across your learning platform.</p></div><button class="gold-button" data-open="resources">＋ Add new resource</button></div>
@@ -100,9 +100,25 @@
         <div class="panel table-panel"><div class="panel-heading"><div><h2>All resources</h2><p>Each item stays linked to its correct level and subject.</p></div></div><div class="table-scroll"><table id="resourceTable"><thead><tr><th>RESOURCE</th><th>LEVEL</th><th>SUBJECT</th><th>TYPE</th><th>STATUS</th><th>YEAR</th><th>ACTION</th></tr></thead><tbody id="resourceTableBody"><tr><td colspan="7">Loading resources…</td></tr></tbody></table></div></div>
       </section>
 
-      <section class="view" id="view-subjects"><div class="page-title"><div><div class="overline">ACADEMIC STRUCTURE</div><h1>Subjects & <em>categories</em></h1><p>Create and manage the subjects used by the resource library.</p></div></div>
-        <div class="panel subject-create-panel"><form id="subjectForm" class="subject-create-form"><label>Level<select id="subjectLevel" required><option value="OL">O/L</option><option value="AL">A/L</option></select></label><label>Subject name<input id="subjectName" required maxlength="100" placeholder="e.g. Mathematics"></label><button class="gold-button" type="submit">＋ Add subject</button></form><p class="form-feedback" id="subjectFeedback" role="status" aria-live="polite"></p></div>
-        <div class="panel table-panel"><div class="panel-heading"><div><h2>Available subjects</h2><p>These subjects will appear in the resource upload form.</p></div></div><div class="table-scroll"><table><thead><tr><th>SUBJECT</th><th>LEVEL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="subjectTableBody"><tr><td colspan="4">Loading subjects…</td></tr></tbody></table></div></div>
+      <section class="view" id="view-subjects">
+        <div class="page-title"><div><div class="overline">ACADEMIC STRUCTURE</div><h1>Subject <em>manager</em></h1><p>Create separate O/L and A/L subject lists. These lists control what students see on each resource page.</p></div></div>
+        <div class="subject-level-tabs" role="group" aria-label="Choose subject list">
+          <button class="subject-level-tab active" type="button" data-subject-level-tab="OL" aria-pressed="true"><span>O/L Subjects</span><b id="subjectCountOL">0</b></button>
+          <button class="subject-level-tab" type="button" data-subject-level-tab="AL" aria-pressed="false"><span>A/L Subjects</span><b id="subjectCountAL">0</b></button>
+        </div>
+        <div class="panel subject-create-panel">
+          <div class="panel-heading"><div><h2>Create a subject</h2><p>Add a subject to the currently selected O/L or A/L list.</p></div></div>
+          <form id="subjectForm" class="subject-create-form">
+            <label>Level<select id="subjectLevel" required><option value="OL">O/L</option><option value="AL">A/L</option></select></label>
+            <label>Subject name<input id="subjectName" required maxlength="100" placeholder="e.g. Mathematics"></label>
+            <button class="gold-button" type="submit">＋ Add subject</button>
+          </form>
+          <p class="form-feedback" id="subjectFeedback" role="status" aria-live="polite"></p>
+        </div>
+        <div class="panel table-panel subject-list-panel">
+          <div class="panel-heading"><div><h2 id="subjectListHeading">O/L subject list</h2><p id="subjectListHint">Only O/L subjects are shown on the O/L resource page.</p></div></div>
+          <div class="table-scroll"><table><thead><tr><th>SUBJECT</th><th>RESOURCES</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="subjectTableBody"><tr><td colspan="4">Loading subjects…</td></tr></tbody></table></div>
+        </div>
       </section>
       <section class="view" id="view-announcements"><div class="page-title"><div><div class="overline">STUDENT COMMUNICATION</div><h1>Announcements</h1><p>Share important updates with students.</p></div><button class="gold-button" id="announcementBtn">＋ New announcement</button></div><div class="panel placeholder-panel"><div class="placeholder-icon">◉</div><h2>Keep students informed</h2><p>Announcement editor will let you publish, schedule and archive updates in English, Sinhala and Tamil.</p></div></section>
       <section class="view" id="view-homepage"><div class="page-title"><div><div class="overline">WEBSITE CONTENT</div><h1>Homepage <em>editor</em></h1><p>Control the content students see first.</p></div></div><div class="panel settings-form"><label>Hero heading<input value="Your next big success story"></label><label>Hero description<textarea rows="3">Everything you need to prepare smarter — past papers, model papers, notes and marking schemes, all in one place.</textarea></label><label>Featured announcement<input placeholder="Write a short homepage announcement"></label><button class="gold-button" id="saveHomepage">Save preview changes</button><p class="form-feedback" id="homeFeedback"></p></div></section>

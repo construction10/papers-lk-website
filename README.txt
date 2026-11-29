@@ -1,44 +1,53 @@
-PAPERS.LK — SUPABASE CONNECTED FRONTEND
+PAPERS.LK — SUBJECT-FIRST RESOURCE FLOW + RESPONSIVE NAVIGATION UPDATE
 
-PROJECT CONTENTS
-- index.html: Home page; O/L and A/L cards open in separate new tabs.
-- ol-resources.html: Live O/L resource library.
-- al-resources.html: Live A/L resource library.
-- admin.html: Protected Admin Studio (Supabase email/password login).
-- papers.html, notes.html, marking.html, about.html, contact.html: Existing public pages.
-- assets/js/supabase-config.js: Project URL and publishable browser key.
-- assets/js/admin.js: Admin authentication, subjects, resource upload/edit/publish/delete.
-- assets/js/public-resources.js: Public published-resource loading and short-lived PDF links.
-- supabase/migrations/02_admin_rpc_and_public_signed_downloads.sql: Follow-up SQL needed after the first database SQL.
+This project update keeps the existing PAPERS.LK visual identity, colour palette,
+Supabase configuration, Admin authentication, PDF storage integration and
+published-resource download flow.
 
-IMPORTANT SETUP
-1. The first PAPERS.LK database/security SQL was run in Supabase before this ZIP was created.
-2. In Supabase SQL Editor, run the file:
-   supabase/migrations/02_admin_rpc_and_public_signed_downloads.sql
-   This creates the safe admin-check RPC and corrects the public signed-download policy.
-3. Confirm the administrator was added to private.admin_users using their Supabase Auth user UUID.
-4. Host the extracted folder on HTTPS (for example GitHub Pages). Do not rely on opening admin.html from file:// for final authentication tests.
-5. Open admin.html and sign in with the single manually-created Supabase admin account.
-6. In Admin Studio, create the O/L and A/L subjects first. Then upload PDF files to the private resource-pdfs bucket.
-7. Only resources marked Published are visible to students. Students do not register or log in.
+WHAT CHANGED
 
-SECURITY
-- The Supabase publishable key is intended for browser use; it is not a secret.
-- Never add a Supabase Secret/service_role key or database password to frontend files.
-- Database table permissions, RLS policies, Storage policies, and the admin allowlist protect privileged operations.
-- Student pages can read published resources and create time-limited signed links for published PDFs only.
+1. Consistent mobile navigation
+   - The public menu toggle now opens and closes consistently on every public page.
+   - The menu closes after a link is selected, when clicking outside, on Escape,
+     and when resizing back to desktop width.
+   - The mobile menu has its own vertical scrolling area for smaller screens.
+   - Admin sidebar menu also closes reliably on mobile.
 
-NOTES
-- Download analytics, announcements, contact inbox, homepage editing and several other Admin Studio panels remain later development phases. They are not represented as working features yet.
-- Use a current browser and an HTTPS host for authentication and Storage testing.
+2. Subject-first public resource browsing
+   - O/L Resources page starts with active O/L subjects only.
+   - A/L Resources page starts with active A/L subjects only.
+   - Homepage, Papers, Notes and Marking pages first ask the visitor to choose
+     O/L or A/L, then a subject.
+   - After a subject is chosen, the visitor sees that subject's published
+     resources, with search, year, resource-type and sorting filters.
+   - Papers, Notes and Marking pages remain restricted to their matching types.
+   - Contact and About pages do not receive the subject browser.
 
-RESOURCE LIBRARY UPDATE
-- Student resource pages now load from the Supabase `resources` table.
-- Home page resources are separated into O/L and A/L groups, then into Past Papers, Model Papers, Short Notes, Marking Schemes and Other Resources.
-- O/L and A/L pages query only their own level and only active subjects used by published resources.
-- Papers, Notes and Marking pages now show only their corresponding published resource types.
-- Public filters include search, subject, year, level (on combined pages), type and sorting.
-- The Admin Resource Library includes search, level, subject, type, year, publication-status filters and organized sorting.
-- Draft resources remain hidden from public pages. Students do not need an account.
+3. Admin Subject Manager
+   - A separate Subjects panel has O/L Subjects and A/L Subjects tabs.
+   - Admin can create subjects for either level, rename a subject, and hide or
+     reactivate a subject.
+   - The active-level list displays the resource count for each subject.
+   - Upload forms continue to select only active subjects for the chosen level.
 
-To update an already deployed copy, replace the matching website files with the files from this update and commit the changes to the GitHub Pages branch. Then hard-refresh the website (Ctrl+Shift+R).
+DATABASE / SECURITY
+
+- No new SQL migration is required for this update.
+- Existing subjects and resources tables are used.
+- No Student login or registration is added.
+- Existing Supabase URL and publishable key configuration is preserved.
+- Do not put a Supabase secret/service-role key in the frontend.
+
+GITHUB UPDATE (PATCH ZIP)
+
+1. Extract the patch ZIP.
+2. Keep the included relative paths (admin.html, index.html, assets/..., etc.).
+3. In the existing papers-lk-website repository, use Add file > Upload files.
+4. Upload the extracted files/folders from the patch at the repository root.
+5. Confirm that paths are not nested (for example, assets/css/style.css,
+   NOT assets/assets/css/style.css and NOT PAPERS_LK_Frontend/assets/css/style.css).
+6. Commit the update and wait for GitHub Pages to deploy.
+7. On phone and desktop, hard-refresh the site before testing.
+
+The patch contains only the changed page, stylesheet and JavaScript files.
+The complete ZIP contains the full PAPERS_LK_Frontend project structure.
