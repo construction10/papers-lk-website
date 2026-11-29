@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090817">
+<title>Admin Studio | PAPERS.LK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<section class="admin-login-screen" id="adminLogin" aria-labelledby="loginTitle">
+  <div class="admin-login-card">
+    <a class="admin-brand login-brand" href="index.html"><span class="brand-symbol">P</span><span>PAPERS<span>.LK</span><small>ADMIN STUDIO</small></span></a>
+    <div class="login-kicker">SECURE ADMIN ACCESS</div>
+    <h1 id="loginTitle">Welcome <em>back.</em></h1>
+    <p>Sign in with the administrator account created in Supabase.</p>
+    <form id="adminLoginForm" class="admin-login-form">
+      <label>Email address<input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+      <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+      <button class="gold-button" id="adminLoginButton" type="submit">Sign in to Admin Studio</button>
+      <p class="form-feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+    </form>
+    <a class="login-back-link" href="index.html">← Back to student website</a>
+  </div>
+</section>
+<div class="admin-shell" id="adminApp" hidden>
+  <aside class="sidebar" id="sidebar">
+    <a class="admin-brand" href="index.html"><span class="brand-symbol">P</span><span>PAPERS<span>.LK</span><small>ADMIN STUDIO</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <button class="side-link active" data-view="dashboard"><i>◫</i> Dashboard</button>
+      <button class="side-link" data-view="resources"><i>▤</i> Resources <b>3</b></button>
+      <button class="side-link" data-view="subjects"><i>▦</i> Subjects</button>
+      <button class="side-link" data-view="announcements"><i>◉</i> Announcements</button>
+      <button class="side-link" data-view="homepage"><i>⌂</i> Homepage</button>
+      <button class="side-link" data-view="messages"><i>✉</i> Messages</button>
+      <div class="side-label side-label-spaced">INSIGHTS & CONTROL</div>
+      <button class="side-link" data-view="analytics"><i>⌁</i> Analytics</button>
+      <button class="side-link" data-view="languages"><i>文</i> Languages</button>
+      <button class="side-link" data-view="settings"><i>⚙</i> Website Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="secure-badge"><span>✦</span><div><b>Protected workspace</b><small>Admin access only</small></div></div><a href="index.html" class="back-site">↗ &nbsp; View student website</a></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Workspace <span>/</span> <b id="crumbTitle">Dashboard</b></div><div class="top-actions"><span class="live-dot">● <small id="connectionLabel">Connecting…</small></span><div class="admin-user"><span class="user-avatar">A</span><span><b id="adminIdentity">Administrator</b><small>Authorized admin</small></span></div><button class="logout-button" id="logoutBtn" type="button">Log out</button></div></header>
+    <div class="content-wrap">
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-row"><div><div class="overline">SATURDAY, 28 NOVEMBER 2026</div><h1>Good evening, <em>Admin.</em></h1><p>Here’s what’s happening across your learning platform.</p></div><button class="gold-button" data-open="resources">＋ Add new resource</button></div>
+        <div class="stats-grid">
+          <article class="stat-tile"><div class="tile-top"><span>Total resources</span><i>▤</i></div><strong id="totalResourcesStat">—</strong><small>Resources stored in Supabase</small><div class="spark spark-one">▁▃▂▅▄▆▅▇</div></article>
+          <article class="stat-tile"><div class="tile-top"><span>Total downloads</span><i>⇩</i></div><strong>—</strong><small>Download tracking will be added in a later phase</small><div class="spark spark-two">▂▃▁▄▃▅▆▇</div></article>
+          <article class="stat-tile"><div class="tile-top"><span>Published items</span><i>✓</i></div><strong id="publishedResourcesStat">—</strong><small>Currently published</small><div class="spark spark-three">▁▂▄▃▅▄▆▇</div></article>
+          <article class="stat-tile"><div class="tile-top"><span>Pending review</span><i>◷</i></div><strong>—</strong><small>Moderation tools will be added later</small><div class="spark spark-four">▅▄▆▃▅▂▄▃</div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Latest changes in your resource library</p></div><button class="text-button" data-open="resources">View library ↗</button></div><div class="activity-list"><div class="activity-row"><span class="activity-icon orange">⇧</span><div><b>Mathematics Past Paper — 2024</b><small>New resource uploaded · O/L Mathematics</small></div><time>12 min ago</time></div><div class="activity-row"><span class="activity-icon purple">✎</span><div><b>Biology Short Notes</b><small>Resource details updated · A/L Biology</small></div><time>1 hour ago</time></div><div class="activity-row"><span class="activity-icon green">✓</span><div><b>Science Marking Scheme — 2023</b><small>Published to student website</small></div><time>3 hours ago</time></div><div class="activity-row"><span class="activity-icon blue">◉</span><div><b>Welcome announcement</b><small>Homepage announcement updated</small></div><time>Yesterday</time></div></div></article>
+          <article class="panel quick-panel"><div class="panel-heading"><div><h2>Quick actions</h2><p>Common admin tasks</p></div></div><div class="quick-grid"><button data-open="resources"><span>＋</span><b>Upload resource</b><small>Add a new PDF</small></button><button data-open="subjects"><span>▦</span><b>Manage subjects</b><small>Organize categories</small></button><button data-open="announcements"><span>◉</span><b>Announcement</b><small>Post an update</small></button><button data-open="homepage"><span>⌂</span><b>Edit homepage</b><small>Update hero content</small></button></div></article>
+        </div>
+        <article class="panel table-panel"><div class="panel-heading"><div><h2>Recently added resources</h2><p>Live content from your Supabase database</p></div><button class="text-button" data-open="resources">Manage resources ↗</button></div><div class="table-scroll"><table><thead><tr><th>RESOURCE</th><th>LEVEL</th><th>SUBJECT</th><th>TYPE</th><th>STATUS</th><th>ADDED</th></tr></thead><tbody><tr><td><span class="file-mini">PDF</span> Mathematics Past Paper — 2024</td><td>O/L</td><td>Mathematics</td><td>Past Paper</td><td><span class="status published">Published</span></td><td>Today</td></tr><tr><td><span class="file-mini purple-file">PDF</span> Biology Short Notes</td><td>A/L</td><td>Biology</td><td>Short Notes</td><td><span class="status published">Published</span></td><td>Yesterday</td></tr><tr><td><span class="file-mini green-file">PDF</span> Science Marking Scheme</td><td>O/L</td><td>Science</td><td>Marking</td><td><span class="status draft">Draft</span></td><td>26 Nov</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-resources">
+        <div class="page-title"><div><div class="overline">CONTENT MANAGEMENT</div><h1>Resource <em>library</em></h1><p>Upload, organize and publish learning materials.</p></div><button class="gold-button" id="showUpload">＋ Upload resource</button></div>
+        <div class="panel upload-panel" id="uploadPanel">
+          <div class="panel-heading"><div><h2 id="uploadHeading">Add a resource</h2><p>Upload a PDF and connect it to an O/L or A/L subject.</p></div><button class="close-btn" id="closeUpload" type="button">×</button></div>
+          <form id="resourceForm" class="upload-form">
+            <input type="hidden" id="resourceId">
+            <label>Resource title<input id="resourceTitle" required maxlength="200" placeholder="e.g. 2024 O/L Mathematics Paper"></label>
+            <div class="form-row">
+              <label>Exam level<select id="resourceLevel" required><option value="OL">O/L</option><option value="AL">A/L</option></select></label>
+              <label>Resource type<select id="resourceType" required><option value="past_paper">Past Paper</option><option value="model_paper">Model Paper</option><option value="short_note">Short Notes</option><option value="marking_scheme">Marking Scheme</option><option value="other">Other</option></select></label>
+              <label>Subject<select id="resourceSubject" required><option value="">Add a subject first</option></select></label>
+            </div>
+            <div class="form-row resource-extra-row">
+              <label>Exam year<input id="resourceYear" type="number" min="1950" max="2100" placeholder="e.g. 2025"></label>
+              <label class="file-field">PDF file<input id="resourceFile" type="file" accept="application/pdf,.pdf"><small>PDF only · Maximum 50 MB. Required for new uploads.</small></label>
+            </div>
+            <label>Description<textarea id="resourceDescription" rows="3" maxlength="1000" placeholder="Optional details for students"></textarea></label>
+            <label class="checkbox-label"><input id="publishResource" type="checkbox" checked> Publish immediately after saving</label>
+            <div class="upload-actions"><button class="gold-button" id="saveResourceButton" type="submit">Upload and save resource</button><button class="secondary-button" id="cancelResourceEdit" type="button" hidden>Cancel edit</button></div>
+            <p class="form-feedback" id="uploadFeedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div class="panel table-panel"><div class="panel-heading"><div><h2>All resources</h2><p>Live resources stored in Supabase</p></div><input class="table-search" placeholder="Search resources..." id="tableSearch" aria-label="Search resources"></div><div class="table-scroll"><table id="resourceTable"><thead><tr><th>RESOURCE</th><th>LEVEL</th><th>SUBJECT</th><th>TYPE</th><th>STATUS</th><th>YEAR</th><th>ACTION</th></tr></thead><tbody id="resourceTableBody"><tr><td colspan="7">Loading resources…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section class="view" id="view-subjects"><div class="page-title"><div><div class="overline">ACADEMIC STRUCTURE</div><h1>Subjects & <em>categories</em></h1><p>Create and manage the subjects used by the resource library.</p></div></div>
+        <div class="panel subject-create-panel"><form id="subjectForm" class="subject-create-form"><label>Level<select id="subjectLevel" required><option value="OL">O/L</option><option value="AL">A/L</option></select></label><label>Subject name<input id="subjectName" required maxlength="100" placeholder="e.g. Mathematics"></label><button class="gold-button" type="submit">＋ Add subject</button></form><p class="form-feedback" id="subjectFeedback" role="status" aria-live="polite"></p></div>
+        <div class="panel table-panel"><div class="panel-heading"><div><h2>Available subjects</h2><p>These subjects will appear in the resource upload form.</p></div></div><div class="table-scroll"><table><thead><tr><th>SUBJECT</th><th>LEVEL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="subjectTableBody"><tr><td colspan="4">Loading subjects…</td></tr></tbody></table></div></div>
+      </section>
+      <section class="view" id="view-announcements"><div class="page-title"><div><div class="overline">STUDENT COMMUNICATION</div><h1>Announcements</h1><p>Share important updates with students.</p></div><button class="gold-button" id="announcementBtn">＋ New announcement</button></div><div class="panel placeholder-panel"><div class="placeholder-icon">◉</div><h2>Keep students informed</h2><p>Announcement editor will let you publish, schedule and archive updates in English, Sinhala and Tamil.</p></div></section>
+      <section class="view" id="view-homepage"><div class="page-title"><div><div class="overline">WEBSITE CONTENT</div><h1>Homepage <em>editor</em></h1><p>Control the content students see first.</p></div></div><div class="panel settings-form"><label>Hero heading<input value="Your next big success story"></label><label>Hero description<textarea rows="3">Everything you need to prepare smarter — past papers, model papers, notes and marking schemes, all in one place.</textarea></label><label>Featured announcement<input placeholder="Write a short homepage announcement"></label><button class="gold-button" id="saveHomepage">Save preview changes</button><p class="form-feedback" id="homeFeedback"></p></div></section>
+      <section class="view" id="view-messages"><div class="page-title"><div><div class="overline">INBOX</div><h1>Contact <em>messages</em></h1><p>Messages from students and visitors.</p></div></div><div class="panel placeholder-panel"><div class="placeholder-icon">✉</div><h2>Your inbox will appear here</h2><p>Once the public contact form is connected to Supabase, incoming messages will be listed here.</p></div></section>
+      <section class="view" id="view-analytics"><div class="page-title"><div><div class="overline">PERFORMANCE</div><h1>Download <em>analytics</em></h1><p>Understand how students use your resource library.</p></div></div><div class="stats-grid"><article class="stat-tile"><div class="tile-top"><span>Downloads this week</span><i>⇩</i></div><strong>3,482</strong><small><b>↗ 8.4%</b> vs previous week</small></article><article class="stat-tile"><div class="tile-top"><span>Top subject</span><i>★</i></div><strong>Science</strong><small class="neutral">O/L resources</small></article></div><div class="panel placeholder-panel"><h2>Analytics preview</h2><p>Live charts and accurate download statistics will be connected after the database and secure download functions are implemented.</p></div></section>
+      <section class="view" id="view-languages"><div class="page-title"><div><div class="overline">LOCALIZATION</div><h1>Language <em>management</em></h1><p>Prepare content for all three website languages.</p></div></div><div class="language-cards"><article class="panel"><b>EN</b><h2>English</h2><span class="status published">Enabled</span></article><article class="panel"><b>සිං</b><h2>සිංහල</h2><span class="status published">Enabled</span></article><article class="panel"><b>தமிழ்</b><h2>தமிழ்</h2><span class="status published">Enabled</span></article></div></section>
+      <section class="view" id="view-settings"><div class="page-title"><div><div class="overline">CONFIGURATION</div><h1>Website <em>settings</em></h1><p>Manage your platform identity and preferences.</p></div></div><div class="panel settings-form"><label>Website name<input value="PAPERS.LK"></label><label>Contact email<input value="hello@papers.lk"></label><label>Primary color<input value="#FF9E18"></label><label>Footer message<textarea rows="2">Built for the next generation.</textarea></label><button class="gold-button" id="saveSettings">Save preview settings</button><p class="form-feedback" id="settingsFeedback"></p></div></section>
+      <div class="preview-warning"><span>ⓘ</span> Protected by Supabase Authentication, database RLS and private PDF Storage. Public visitors can only read published resources.</div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/admin.js"></script>
+</body></html>

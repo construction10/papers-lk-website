@@ -1,0 +1,539 @@
+(() => {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const db = window.PAPERS_DB;
+  const BUCKET = "resource-pdfs";
+  const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
+  const loginScreen = $("#adminLogin");
+  const app = $("#adminApp");
+  const loginForm = $("#adminLoginForm");
+  const loginFeedback = $("#loginFeedback");
+  const connectionLabel = $("#connectionLabel");
+  const resourceForm = $("#resourceForm");
+  const uploadFeedback = $("#uploadFeedback");
+  const subjectForm = $("#subjectForm");
+  const subjectFeedback = $("#subjectFeedback");
+
+  let subjects = [];
+  let resources = [];
+  let editingResource = null;
+  let activeUser = null;
+
+  function setText(element, message, isError = false) {
+    if (!element) return;
+    element.textContent = message || "";
+    element.classList.toggle("connection-error", Boolean(isError));
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function slugify(value) {
+    const slug = String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return slug || `subject-${Date.now()}`;
+  }
+
+  function showLogin(message = "", isError = false) {
+    if (app) app.hidden = true;
+    if (loginScreen) loginScreen.hidden = false;
+    setText(loginFeedback, message, isError);
+    if (connectionLabel) connectionLabel.textContent = "Signed out";
+  }
+
+  function showApp(user) {
+    activeUser = user;
+    if (loginScreen) loginScreen.hidden = true;
+    if (app) app.hidden = false;
+    const identity = $("#adminIdentity");
+    if (identity) identity.textContent = user?.email || "Administrator";
+    if (connectionLabel) connectionLabel.textContent = "Connected to Supabase";
+  }
+
+  async function verifyAdminSession() {
+    if (!db) {
+      showLogin("Supabase could not load. Check your internet connection and refresh.", true);
+      return false;
+    }
+
+    const { data: userData, error: userError } = await db.auth.getUser();
+    if (userError || !userData?.user) {
+      showLogin();
+      return false;
+    }
+
+    const { data: isAdmin, error: adminError } = await db.rpc("is_papers_admin");
+    if (adminError) {
+      console.error("Admin verification failed:", adminError);
+      await db.auth.signOut();
+      showLogin("Admin verification is not ready. Run the follow-up SQL migration included in this ZIP.", true);
+      return false;
+    }
+
+    if (isAdmin !== true) {
+      await db.auth.signOut();
+      showLogin("This account is not authorized as a PAPERS.LK administrator.", true);
+      return false;
+    }
+
+    showApp(userData.user);
+    await Promise.all([loadSubjects(), loadResources(), loadDashboardStats()]);
+    return true;
+  }
+
+  async function signOut() {
+    if (!db) return;
+    const { error } = await db.auth.signOut();
+    if (error) {
+      alert(`Could not sign out: ${error.message}`);
+      return;
+    }
+    showLogin("You have been signed out.");
+  }
+
+  function initNavigation() {
+    const titles = {
+      dashboard: "Dashboard",
+      resources: "Resource library",
+      subjects: "Subjects & categories",
+      announcements: "Announcements",
+      homepage: "Homepage editor",
+      messages: "Contact messages",
+      analytics: "Download analytics",
+      languages: "Language management",
+      settings: "Website settings"
+    };
+
+    function openView(name) {
+      $$(".view").forEach(view => view.classList.toggle("active", view.id === `view-${name}`));
+      $$(".side-link").forEach(button => button.classList.toggle("active", button.dataset.view === name));
+      const crumb = $("#crumbTitle");
+      if (crumb) crumb.textContent = titles[name] || "Dashboard";
+      $("#sidebar")?.classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (name === "resources") loadResources();
+      if (name === "subjects") loadSubjects();
+    }
+
+    $$(".side-link").forEach(button => button.addEventListener("click", () => openView(button.dataset.view)));
+    $$ ("[data-open]").forEach(button => button.addEventListener("click", () => openView(button.dataset.open)));
+    $("#mobileMenu")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("open"));
+    $("#logoutBtn")?.addEventListener("click", signOut);
+    $("#showUpload")?.addEventListener("click", () => {
+      resetResourceForm();
+      $("#uploadPanel")?.classList.add("open");
+      loadSubjects();
+    });
+    $("#closeUpload")?.addEventListener("click", () => $("#uploadPanel")?.classList.remove("open"));
+    $("#cancelResourceEdit")?.addEventListener("click", resetResourceForm);
+    $("#resourceLevel")?.addEventListener("change", updateSubjectOptions);
+    $("#tableSearch")?.addEventListener("input", renderResourceTable);
+    $("#resourceForm")?.addEventListener("submit", saveResource);
+    $("#subjectForm")?.addEventListener("submit", saveSubject);
+    $("#resourceTableBody")?.addEventListener("click", handleResourceAction);
+    $("#subjectTableBody")?.addEventListener("click", handleSubjectAction);
+  }
+
+  async function loadSubjects() {
+    const { data, error } = await db.from("subjects")
+      .select("id, level, name, slug, is_active, display_order")
+      .order("level", { ascending: true })
+      .order("display_order", { ascending: true })
+      .order("name", { ascending: true });
+
+    if (error) {
+      console.error("Subjects load failed:", error);
+      setText(subjectFeedback, `Could not load subjects: ${error.message}`, true);
+      return;
+    }
+
+    subjects = data || [];
+    updateSubjectOptions();
+    renderSubjectTable();
+  }
+
+  function updateSubjectOptions() {
+    const select = $("#resourceSubject");
+    if (!select) return;
+    const level = $("#resourceLevel")?.value || "OL";
+    const current = select.value;
+    const active = subjects.filter(subject => subject.level === level && subject.is_active);
+
+    select.innerHTML = active.length
+      ? `<option value="">Select a subject</option>${active.map(subject => `<option value="${escapeHtml(subject.id)}">${escapeHtml(subject.name)}</option>`).join("")}`
+      : '<option value="">No active subjects — add one first</option>';
+
+    if (active.some(subject => subject.id === current)) select.value = current;
+    if (editingResource && editingResource.level === level) select.value = editingResource.subject_id;
+  }
+
+  function renderSubjectTable() {
+    const tbody = $("#subjectTableBody");
+    if (!tbody) return;
+    if (!subjects.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="admin-empty">No subjects yet. Add your first O/L or A/L subject above.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = subjects.map(subject => `
+      <tr>
+        <td>${escapeHtml(subject.name)}</td>
+        <td>${subject.level === "OL" ? "O/L" : "A/L"}</td>
+        <td><span class="status ${subject.is_active ? "published" : "draft"}">${subject.is_active ? "Active" : "Hidden"}</span></td>
+        <td><button class="row-action ${subject.is_active ? "danger" : "success"}" data-subject-action="toggle" data-id="${escapeHtml(subject.id)}">${subject.is_active ? "Hide" : "Activate"}</button></td>
+      </tr>`).join("");
+  }
+
+  async function saveSubject(event) {
+    event.preventDefault();
+    const level = $("#subjectLevel").value;
+    const name = $("#subjectName").value.trim();
+    if (!name) return;
+
+    const button = subjectForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    setText(subjectFeedback, "Saving subject…");
+
+    const payload = { level, name, slug: slugify(name) };
+    const { error } = await db.from("subjects").insert(payload);
+    button.disabled = false;
+
+    if (error) {
+      setText(subjectFeedback, error.code === "23505" ? "A subject with this name already exists for this level." : `Could not save subject: ${error.message}`, true);
+      return;
+    }
+
+    subjectForm.reset();
+    setText(subjectFeedback, "Subject added successfully.");
+    await loadSubjects();
+  }
+
+  async function handleSubjectAction(event) {
+    const button = event.target.closest("[data-subject-action]");
+    if (!button) return;
+    const subject = subjects.find(item => item.id === button.dataset.id);
+    if (!subject) return;
+    const nextActive = !subject.is_active;
+    const { error } = await db.from("subjects").update({ is_active: nextActive }).eq("id", subject.id);
+    if (error) {
+      alert(`Could not update subject: ${error.message}`);
+      return;
+    }
+    await loadSubjects();
+  }
+
+  async function saveResource(event) {
+    event.preventDefault();
+    const title = $("#resourceTitle").value.trim();
+    const level = $("#resourceLevel").value;
+    const type = $("#resourceType").value;
+    const subjectId = $("#resourceSubject").value;
+    const file = $("#resourceFile").files?.[0] || null;
+    const yearValue = $("#resourceYear").value.trim();
+    const description = $("#resourceDescription").value.trim();
+    const published = $("#publishResource").checked;
+
+    if (!title || !subjectId) {
+      setText(uploadFeedback, "Enter a title and select a subject.", true);
+      return;
+    }
+    if (!editingResource && !file) {
+      setText(uploadFeedback, "Select a PDF file to upload.", true);
+      return;
+    }
+    if (file && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setText(uploadFeedback, "Only PDF files are allowed.", true);
+      return;
+    }
+    if (file && file.size > MAX_FILE_BYTES) {
+      setText(uploadFeedback, "The selected PDF is larger than the 50 MB limit.", true);
+      return;
+    }
+
+    const button = $("#saveResourceButton");
+    button.disabled = true;
+    button.textContent = file ? "Uploading PDF…" : "Saving changes…";
+    setText(uploadFeedback, "Please keep this page open while the resource is saved.");
+
+    const subject = subjects.find(item => item.id === subjectId && item.level === level && item.is_active);
+    if (!subject) {
+      button.disabled = false;
+      button.textContent = editingResource ? "Save changes" : "Upload and save resource";
+      setText(uploadFeedback, "Choose an active subject for the selected level.", true);
+      return;
+    }
+
+    const resourceId = editingResource?.id || (crypto.randomUUID
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+          const random = Math.random() * 16 | 0;
+          return (char === 'x' ? random : (random & 0x3 | 0x8)).toString(16);
+        }));
+    let newFilePath = editingResource?.file_path || null;
+    let uploadedNewFile = false;
+
+    try {
+      if (file) {
+        const safeName = file.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/-+/g, "-").slice(-110);
+        newFilePath = `${level}/${subject.slug}/${resourceId}-${safeName}`;
+        const { error: uploadError } = await db.storage.from(BUCKET).upload(newFilePath, file, {
+          cacheControl: "300",
+          contentType: "application/pdf",
+          upsert: false
+        });
+        if (uploadError) throw uploadError;
+        uploadedNewFile = true;
+      }
+
+      const payload = {
+        title,
+        level,
+        subject_id: subjectId,
+        resource_type: type,
+        exam_year: yearValue ? Number(yearValue) : null,
+        description: description || null,
+        file_path: newFilePath,
+        original_file_name: file?.name || editingResource?.original_file_name || "document.pdf",
+        mime_type: "application/pdf",
+        file_size_bytes: file?.size ?? editingResource?.file_size_bytes ?? null,
+        is_published: published,
+        published_at: published ? (editingResource?.published_at || new Date().toISOString()) : null
+      };
+
+      let saveError;
+      if (editingResource) {
+        const result = await db.from("resources").update(payload).eq("id", resourceId);
+        saveError = result.error;
+      } else {
+        const result = await db.from("resources").insert({ ...payload, id: resourceId });
+        saveError = result.error;
+      }
+      if (saveError) throw saveError;
+
+      if (file && editingResource?.file_path && editingResource.file_path !== newFilePath) {
+        const { error: oldFileError } = await db.storage.from(BUCKET).remove([editingResource.file_path]);
+        if (oldFileError) console.warn("New file saved, but previous file could not be removed:", oldFileError);
+      }
+
+      const successMessage = editingResource ? "Resource updated successfully." : "PDF uploaded and resource saved successfully.";
+      resetResourceForm(false);
+      setText(uploadFeedback, successMessage);
+      await Promise.all([loadResources(), loadDashboardStats()]);
+    } catch (error) {
+      console.error("Resource save failed:", error);
+      if (uploadedNewFile && newFilePath) {
+        const { error: cleanupError } = await db.storage.from(BUCKET).remove([newFilePath]);
+        if (cleanupError) console.warn("Could not remove incomplete upload:", cleanupError);
+      }
+      setText(uploadFeedback, `Could not save resource: ${error.message || "Unknown error"}`, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = editingResource ? "Save changes" : "Upload and save resource";
+    }
+  }
+
+  function resetResourceForm(closePanel = true) {
+    editingResource = null;
+    resourceForm?.reset();
+    $("#resourceId").value = "";
+    $("#uploadHeading").textContent = "Add a resource";
+    $("#saveResourceButton").textContent = "Upload and save resource";
+    $("#cancelResourceEdit").hidden = true;
+    $("#resourceFile").required = true;
+    updateSubjectOptions();
+    setText(uploadFeedback, "");
+    if (closePanel) $("#uploadPanel")?.classList.remove("open");
+  }
+
+  function startEditResource(resourceId) {
+    const resource = resources.find(item => item.id === resourceId);
+    if (!resource) return;
+    editingResource = resource;
+    $("#resourceId").value = resource.id;
+    $("#resourceTitle").value = resource.title;
+    $("#resourceLevel").value = resource.level;
+    $("#resourceType").value = resource.resource_type;
+    updateSubjectOptions();
+    $("#resourceSubject").value = resource.subject_id;
+    $("#resourceYear").value = resource.exam_year ?? "";
+    $("#resourceDescription").value = resource.description ?? "";
+    $("#publishResource").checked = resource.is_published;
+    $("#resourceFile").required = false;
+    $("#uploadHeading").textContent = "Edit resource";
+    $("#saveResourceButton").textContent = "Save changes";
+    $("#cancelResourceEdit").hidden = false;
+    $("#uploadPanel").classList.add("open");
+    setText(uploadFeedback, "Choose a new PDF only if you want to replace the current file.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function loadResources() {
+    const tbody = $("#resourceTableBody");
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7">Loading resources…</td></tr>';
+
+    const { data, error } = await db.from("resources")
+      .select("id, subject_id, level, resource_type, title, description, exam_year, file_path, original_file_name, file_size_bytes, is_published, published_at, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Resources load failed:", error);
+      if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="admin-empty">Could not load resources: ${escapeHtml(error.message)}</td></tr>`;
+      return;
+    }
+    resources = data || [];
+    renderResourceTable();
+  }
+
+  function resourceTypeLabel(type) {
+    return ({
+      past_paper: "Past Paper",
+      model_paper: "Model Paper",
+      short_note: "Short Notes",
+      marking_scheme: "Marking Scheme",
+      other: "Other"
+    })[type] || type;
+  }
+
+  function renderResourceTable() {
+    const tbody = $("#resourceTableBody");
+    if (!tbody) return;
+    const term = $("#tableSearch")?.value.trim().toLowerCase() || "";
+    const subjectMap = new Map(subjects.map(subject => [subject.id, subject.name]));
+    const visible = resources.filter(resource => {
+      const text = `${resource.title} ${resource.level} ${subjectMap.get(resource.subject_id) || ""} ${resourceTypeLabel(resource.resource_type)} ${resource.exam_year || ""}`.toLowerCase();
+      return text.includes(term);
+    });
+
+    if (!visible.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="admin-empty">No resources found. Upload your first PDF to get started.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = visible.map(resource => `
+      <tr>
+        <td><span class="file-mini">PDF</span>${escapeHtml(resource.title)}</td>
+        <td>${resource.level === "OL" ? "O/L" : "A/L"}</td>
+        <td>${escapeHtml(subjectMap.get(resource.subject_id) || "Unknown")}</td>
+        <td>${escapeHtml(resourceTypeLabel(resource.resource_type))}</td>
+        <td><span class="status ${resource.is_published ? "published" : "draft"}">${resource.is_published ? "Published" : "Draft"}</span></td>
+        <td>${resource.exam_year || "—"}</td>
+        <td><div class="table-actions">
+          <button class="row-action" data-resource-action="edit" data-id="${escapeHtml(resource.id)}">Edit</button>
+          <button class="row-action ${resource.is_published ? "danger" : "success"}" data-resource-action="toggle" data-id="${escapeHtml(resource.id)}">${resource.is_published ? "Unpublish" : "Publish"}</button>
+          <button class="row-action danger" data-resource-action="delete" data-id="${escapeHtml(resource.id)}">Delete</button>
+        </div></td>
+      </tr>`).join("");
+  }
+
+  async function handleResourceAction(event) {
+    const button = event.target.closest("[data-resource-action]");
+    if (!button) return;
+    const resource = resources.find(item => item.id === button.dataset.id);
+    if (!resource) return;
+
+    if (button.dataset.resourceAction === "edit") {
+      startEditResource(resource.id);
+      return;
+    }
+
+    if (button.dataset.resourceAction === "toggle") {
+      const publish = !resource.is_published;
+      const { error } = await db.from("resources").update({
+        is_published: publish,
+        published_at: publish ? new Date().toISOString() : null
+      }).eq("id", resource.id);
+      if (error) {
+        alert(`Could not change publication status: ${error.message}`);
+        return;
+      }
+      await Promise.all([loadResources(), loadDashboardStats()]);
+      return;
+    }
+
+    if (button.dataset.resourceAction === "delete") {
+      if (!confirm(`Delete “${resource.title}”? This will also remove its PDF file.`)) return;
+      const { error: fileError } = await db.storage.from(BUCKET).remove([resource.file_path]);
+      if (fileError) {
+        alert(`The PDF could not be removed: ${fileError.message}`);
+        return;
+      }
+      const { error } = await db.from("resources").delete().eq("id", resource.id);
+      if (error) {
+        alert(`The PDF was removed, but the database record could not be deleted: ${error.message}`);
+        return;
+      }
+      await Promise.all([loadResources(), loadDashboardStats()]);
+    }
+  }
+
+  async function loadDashboardStats() {
+    const [total, published] = await Promise.all([
+      db.from("resources").select("id", { count: "exact", head: true }),
+      db.from("resources").select("id", { count: "exact", head: true }).eq("is_published", true)
+    ]);
+    const totalEl = $("#totalResourcesStat");
+    const publishedEl = $("#publishedResourcesStat");
+    if (totalEl) totalEl.textContent = total.error ? "—" : String(total.count ?? 0);
+    if (publishedEl) publishedEl.textContent = published.error ? "—" : String(published.count ?? 0);
+  }
+
+  function initLogin() {
+    loginForm?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("#adminLoginButton");
+      button.disabled = true;
+      button.textContent = "Signing in…";
+      setText(loginFeedback, "Checking administrator credentials…");
+
+      const email = $("#adminEmail").value.trim();
+      const password = $("#adminPassword").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        setText(loginFeedback, "Login failed. Check the email and password, then try again.", true);
+      } else {
+        const authorized = await verifyAdminSession();
+        if (authorized) loginForm.reset();
+      }
+
+      button.disabled = false;
+      button.textContent = "Sign in to Admin Studio";
+    });
+  }
+
+  async function init() {
+    if (!db) {
+      showLogin("Supabase SDK/configuration is missing. Check internet access and the Supabase config file.", true);
+      return;
+    }
+
+    initNavigation();
+    initLogin();
+    db.auth.onAuthStateChange(event => {
+      if (event === "SIGNED_OUT") showLogin();
+    });
+
+    const { data, error } = await db.auth.getSession();
+    if (error) {
+      showLogin(`Could not read the login session: ${error.message}`, true);
+      return;
+    }
+    if (!data?.session) {
+      showLogin();
+      return;
+    }
+    await verifyAdminSession();
+  }
+
+  document.addEventListener("DOMContentLoaded", init, { once: true });
+})();
