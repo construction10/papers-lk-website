@@ -52,3 +52,395 @@
 .resource-admin-summary{margin:12px 0 0;color:#847e94;font-size:9px}
 @media(max-width:1000px){.resource-admin-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.resource-admin-filters .admin-filter-search{grid-column:span 3}}
 @media(max-width:700px){.resource-admin-filter-heading{align-items:flex-start;flex-direction:column}.resource-admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-admin-filters .admin-filter-search{grid-column:1/-1}}
+
+/* ==========================================================
+   PAPERS.LK ADMIN — MOBILE LAYOUT & TOUCH USABILITY FIXES
+   Keeps the existing Admin Studio design and functionality.
+   ========================================================== */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.admin-shell,
+.main-area,
+.content-wrap,
+.view,
+.panel {
+  min-width: 0;
+}
+
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (max-width: 700px) {
+  .admin-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(285px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 14px calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-105%);
+    transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+    will-change: transform;
+  }
+
+  .sidebar.open {
+    left: 0;
+    transform: translateX(0);
+  }
+
+  .side-link {
+    min-height: 46px;
+    height: auto;
+    padding: 11px 12px;
+    font-size: 12px;
+  }
+
+  .main-area {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: 100%;
+    min-height: 60px;
+    height: auto;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .mobile-menu {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .crumb {
+    min-width: 0;
+    margin: 0 auto 0 2px;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    flex: 0 0 auto;
+    gap: 7px;
+  }
+
+  .logout-button {
+    min-height: 40px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+
+  .content-wrap {
+    width: 100%;
+    padding: 22px 13px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .welcome-row,
+  .page-title {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .welcome-row h1,
+  .page-title h1 {
+    max-width: 100%;
+    font-size: clamp(23px, 7vw, 28px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .welcome-row p,
+  .page-title p {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .stat-tile {
+    min-width: 0;
+    min-height: 112px;
+    padding: 12px;
+  }
+
+  .stat-tile > strong {
+    font-size: clamp(20px, 6vw, 24px);
+  }
+
+  .tile-top {
+    gap: 5px;
+    font-size: 9px;
+  }
+
+  .tile-top span {
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .panel {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .panel-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .panel-heading h2 {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .panel-heading p {
+    font-size: 10px;
+    line-height: 1.55;
+  }
+
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+
+  .table-scroll table {
+    min-width: 650px;
+  }
+
+  .stats-grid,
+  .resource-admin-filters,
+  .subject-create-form,
+  .form-row,
+  .resource-extra-row {
+    min-width: 0;
+  }
+
+  .resource-admin-filter-panel {
+    padding: 13px;
+  }
+
+  .resource-admin-filter-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .resource-admin-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .resource-admin-filters .admin-filter-search {
+    grid-column: 1 / -1;
+  }
+
+  .resource-admin-filters label {
+    min-width: 0;
+    font-size: 10px;
+  }
+
+  .resource-admin-filters input,
+  .resource-admin-filters select {
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+
+  .upload-form,
+  .upload-form label,
+  .subject-create-form label {
+    min-width: 0;
+  }
+
+  .upload-form input,
+  .upload-form select,
+  .upload-form textarea,
+  .subject-create-form input,
+  .subject-create-form select,
+  .admin-login-form input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .upload-form textarea {
+    min-height: 100px;
+  }
+
+  .file-field input[type="file"] {
+    min-height: 48px;
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .subject-create-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .subject-create-form .gold-button,
+  .upload-actions .gold-button,
+  .upload-actions .secondary-button,
+  .gold-button,
+  .secondary-button,
+  .text-button {
+    min-height: 44px;
+  }
+
+  .upload-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .upload-actions > button {
+    flex: 1 1 auto;
+  }
+
+  .language-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-login-screen {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 18px 13px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .admin-login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 25px 19px;
+    border-radius: 15px;
+  }
+
+  .admin-login-card h1 {
+    font-size: clamp(27px, 8vw, 32px);
+    line-height: 1.2;
+  }
+
+  .admin-login-form {
+    gap: 13px;
+  }
+
+  .admin-login-form label {
+    font-size: 11px;
+  }
+
+  .admin-login-form .gold-button {
+    min-height: 46px;
+    font-size: 12px;
+  }
+
+  .logout-button,
+  .secondary-button,
+  .gold-button {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    padding-inline: 9px;
+  }
+
+  .crumb {
+    font-size: 9px;
+  }
+
+  .logout-button {
+    padding-inline: 8px;
+    font-size: 9px;
+  }
+
+  .content-wrap {
+    padding-inline: 10px;
+  }
+
+  .stats-grid {
+    gap: 7px;
+  }
+
+  .stat-tile {
+    padding: 10px;
+  }
+
+  .resource-admin-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resource-admin-filters .admin-filter-search {
+    grid-column: auto;
+  }
+
+  .language-cards,
+  .quick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .view {
+    transition: none !important;
+    animation: none !important;
+  }
+}
