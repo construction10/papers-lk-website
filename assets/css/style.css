@@ -1152,3 +1152,210 @@ body { -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto; }
  .cf-back { width:100%; min-height:43px; }
  .cf-resource-tools { grid-template-columns:1fr; }
 }
+
+/* ==========================================================
+   CATEGORY-FIRST RESOURCE PAGES — CSS CASCADE / LAYOUT FIX
+   Keep the new O/L and A/L browser isolated from legacy filters.
+   ========================================================== */
+.category-first-browser,
+.category-first-browser *,
+#resourceGrid,
+#resourceGrid * {
+  box-sizing: border-box;
+}
+
+.category-first-browser {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.category-first-browser [hidden],
+#resourceGrid[hidden] {
+  display: none !important;
+}
+
+.category-first-browser .cf-category-grid,
+.category-first-browser .cf-subject-grid,
+.category-first-browser .cf-resource-grid {
+  width: 100%;
+  min-width: 0;
+}
+
+.category-first-browser .cf-category-card,
+.category-first-browser .cf-subject-card,
+.category-first-browser .cf-back {
+  font-family: inherit;
+  line-height: 1.45;
+}
+
+.category-first-browser .cf-category-card,
+.category-first-browser .cf-subject-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.category-first-browser .cf-search-row,
+.category-first-browser .cf-resource-tools {
+  width: 100%;
+  min-width: 0;
+}
+
+.category-first-browser .cf-search-row input,
+.category-first-browser .cf-resource-tools input,
+.category-first-browser .cf-resource-tools select {
+  min-width: 0;
+  max-width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.category-first-browser .cf-resource-tools select option {
+  background: #111c2d;
+  color: #f7f8fc;
+}
+
+/* Resource cards reuse the site's original card skin, but their layout
+   is explicitly controlled here so old grid/filter rules cannot distort it. */
+#resourceGrid:not([hidden]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+#resourceGrid .cf-resource-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+
+#resourceGrid .cf-resource-grid > .resource-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+#resourceGrid .cf-resource-grid .resource-visual {
+  flex: 0 0 155px;
+  width: 100%;
+  min-width: 0;
+  height: 155px;
+}
+
+#resourceGrid .cf-resource-grid .resource-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#resourceGrid .cf-resource-grid .resource-meta {
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+#resourceGrid .cf-resource-grid .resource-info h3,
+#resourceGrid .cf-resource-grid .resource-info p {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+#resourceGrid .cf-resource-grid .resource-info p {
+  flex: 1 0 auto;
+  line-height: 1.65;
+}
+
+#resourceGrid .cf-resource-grid .resource-footer {
+  gap: 12px;
+  margin-top: auto;
+}
+
+#resourceGrid .cf-resource-grid .resource-footer a {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+}
+
+@media (max-width: 900px) {
+  #resourceGrid .cf-resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 680px) {
+  .category-first-browser {
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+
+  .category-first-browser .cf-category-grid,
+  .category-first-browser .cf-subject-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .category-first-browser .cf-resource-heading,
+  .category-first-browser .cf-subject-heading {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .category-first-browser .cf-back {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .category-first-browser .cf-resource-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #resourceGrid .cf-resource-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  #resourceGrid .cf-resource-grid .resource-visual {
+    flex-basis: 148px;
+    height: 148px;
+  }
+
+  #resourceGrid .cf-resource-grid .resource-info {
+    padding: 16px;
+  }
+
+  #resourceGrid .cf-resource-grid .resource-footer a {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 360px) {
+  .category-first-browser {
+    padding: 12px;
+  }
+
+  .category-first-browser .cf-category-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .category-first-browser .cf-category-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  #resourceGrid .cf-resource-grid .resource-info {
+    padding: 13px;
+  }
+}
